@@ -1,12 +1,7 @@
 package pro.fazeclan.river.foundyou.game;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
-import org.alexdev.unlimitednametags.api.UNTPaperAPI;
-import org.alexdev.unlimitednametags.api.UntNametagManagerPaper;
-import org.alexdev.unlimitednametags.config.Settings;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
@@ -28,17 +23,18 @@ import pro.fazeclan.river.foundyou.util.RoleUtil;
 import pro.fazeclan.river.foundyou.util.TimeUtil;
 import pro.fazeclan.river.jarona.Jarona;
 import pro.fazeclan.river.jarona.condition.TimedCondition;
-import pro.fazeclan.river.jarona.game.Game;
 import pro.fazeclan.river.jarona.game.GameValues;
 import pro.fazeclan.river.jarona.game.GameWithMap;
 import pro.fazeclan.river.jarona.stats.AchievementDefinition;
 import pro.fazeclan.river.jarona.stats.StatisticDefinition;
 import pro.fazeclan.river.jarona.util.GameUtil;
-import pro.fazeclan.river.jarona.util.NametagUtil;
 import pro.fazeclan.river.jarona.util.WorldlessLocation;
 
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class FoundYouGame extends GameWithMap {

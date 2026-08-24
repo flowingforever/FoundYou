@@ -4,7 +4,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.alexdev.unlimitednametags.api.UNTPaperAPI;
-import org.alexdev.unlimitednametags.config.Settings;
+import org.apache.commons.lang3.function.TriFunction;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
@@ -19,12 +19,12 @@ import pro.fazeclan.river.foundyou.role.Role;
 import pro.fazeclan.river.jarona.Jarona;
 import pro.fazeclan.river.jarona.condition.TimedCondition;
 import pro.fazeclan.river.jarona.game.GameValues;
+import pro.fazeclan.river.jarona.tablist.NameContext;
 import pro.fazeclan.river.jarona.util.ConditionUtil;
 import pro.fazeclan.river.jarona.util.GameUtil;
 import pro.fazeclan.river.jarona.util.NametagUtil;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.UUID;
 
 public class GameFunctions {
@@ -57,46 +57,51 @@ public class GameFunctions {
     }
 
     public static void addPlayer(Player player, Role role, GameValues values, Location location) {
-        var nametagManager = UNTPaperAPI.getInstance();
         var mm = MiniMessage.miniMessage();
 
         player.getScoreboardTags().removeIf(tag -> tag.startsWith("foundyoufaction"));
         RoleUtil.removeRoles(player);
         RoleUtil.assignRole(player, role, location);
 
-        String text;
         NamedTextColor color;
         Title title;
         if (role.getFaction().equals(Faction.HUNTERS)) {
-            text = "<red><b>HUNTER</b></red>";
             color = NamedTextColor.RED;
             title = Title.title(
                     mm.deserialize("<yellow>You're a <red>Hunter!"),
                     mm.deserialize("<red>Catch and kill all runners to win.")
             );
             player.getScoreboardTags().add("foundyoufaction_hunters");
-            values.setValue("tablist_name_" + player.getUniqueId(), "<red>\uD83E\uDE93 %jarona_nickname%</red>");
+            TriFunction<Player, Player, NameContext, String> name = values.setValue(
+                    "name_" + player.getUniqueId(),
+                    (t, v, ctx) -> {
+                        if (ctx.equals(NameContext.TABLIST)) {
+                            return "<red>❤ %jarona_nickname%</red>";
+                        } else {
+                            return "<red><b>HUNTER</b></red><newline>%jarona_nickname%";
+                        }
+                    }
+            );
         } else {
-            text = "<green><b>RUNNER</b></green>";
             color = NamedTextColor.GREEN;
             title = Title.title(
                     mm.deserialize("<yellow>You're a <green>Runner!"),
                     mm.deserialize("<green>Avoid being killed by hunters to win!")
             );
             player.getScoreboardTags().add("foundyoufaction_runners");
-            values.setValue("tablist_name_" + player.getUniqueId(), "<green>❤ %jarona_nickname%</green>");
+            TriFunction<Player, Player, NameContext, String> name = values.setValue(
+                    "name_" + player.getUniqueId(),
+                    (t, v, ctx) -> {
+                        if (ctx.equals(NameContext.TABLIST)) {
+                            return "<green>❤ %jarona_nickname%</green>";
+                        } else {
+                            return "<green><b>RUNNER</b></green><newline>%jarona_nickname%";
+                        }
+                    }
+            );
         }
         player.setSaturation(0f);
         player.showTitle(title);
-        nametagManager.modifyNametagProperty(player, original -> {
-            var groups = new ArrayList<>(original.displayGroups());
-            groups.add(Settings.DisplayGroup
-                    .builder()
-                    .line(text)
-                    .yOffset(0.25f)
-                    .build());
-            return original.withDisplayGroups(groups);
-        });
         NametagUtil.hidePlayerNametagWithGlowToAll(player, color);
         FoundYou.getInstance()
                 .getServer()

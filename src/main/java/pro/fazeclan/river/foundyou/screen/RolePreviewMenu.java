@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import pro.fazeclan.river.foundyou.FoundYou;
 import pro.fazeclan.river.foundyou.role.Faction;
 import pro.fazeclan.river.foundyou.role.Role;
-import pro.fazeclan.river.jarona.invui.gui.*;
+import pro.fazeclan.river.jarona.invui.gui.Gui;
 import pro.fazeclan.river.jarona.invui.item.BoundItem;
 import pro.fazeclan.river.jarona.invui.item.Item;
 import pro.fazeclan.river.jarona.invui.item.ItemBuilder;

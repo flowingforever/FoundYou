@@ -5,7 +5,6 @@ import org.bukkit.event.Listener;
 import pro.fazeclan.river.foundyou.FoundYou;
 import pro.fazeclan.river.foundyou.event.GamePlayerDeathEvent;
 import pro.fazeclan.river.foundyou.event.GamePlayerEliminationEvent;
-import pro.fazeclan.river.foundyou.event.GamePlayerLoseEvent;
 import pro.fazeclan.river.foundyou.event.GamePlayerWinEvent;
 import pro.fazeclan.river.foundyou.role.Faction;
 import pro.fazeclan.river.jarona.Jarona;
