@@ -23,6 +23,7 @@ import pro.fazeclan.river.jarona.tablist.NameContext;
 import pro.fazeclan.river.jarona.util.ConditionUtil;
 import pro.fazeclan.river.jarona.util.GameUtil;
 import pro.fazeclan.river.jarona.util.NametagUtil;
+import pro.fazeclan.river.jarona.util.QuadFunction;
 
 import java.io.File;
 import java.util.UUID;
@@ -72,9 +73,9 @@ public class GameFunctions {
                     mm.deserialize("<red>Catch and kill all runners to win.")
             );
             player.getScoreboardTags().add("foundyoufaction_hunters");
-            TriFunction<Player, Player, NameContext, String> name = values.setValue(
+             values.setValue(
                     "name_" + player.getUniqueId(),
-                    (t, v, ctx) -> {
+                     (QuadFunction<Player, Player, NameContext, GameValues, String>) (t, v, ctx, vl) -> {
                         if (ctx.equals(NameContext.TABLIST)) {
                             return "<red>❤ %jarona_nickname%</red>";
                         } else {
@@ -89,9 +90,9 @@ public class GameFunctions {
                     mm.deserialize("<green>Avoid being killed by hunters to win!")
             );
             player.getScoreboardTags().add("foundyoufaction_runners");
-            TriFunction<Player, Player, NameContext, String> name = values.setValue(
+            values.setValue(
                     "name_" + player.getUniqueId(),
-                    (t, v, ctx) -> {
+                    (QuadFunction<Player, Player, NameContext, GameValues, String>) (t, v, ctx, vl) -> {
                         if (ctx.equals(NameContext.TABLIST)) {
                             return "<green>❤ %jarona_nickname%</green>";
                         } else {
