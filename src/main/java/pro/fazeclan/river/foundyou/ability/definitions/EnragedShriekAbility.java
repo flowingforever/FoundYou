@@ -140,6 +140,7 @@ public class EnragedShriekAbility extends Ability {
                 if (target == user) continue;
                 if (target.getWorld() != w) continue;
                 if (!isRunner(target)) continue;
+                if (target.getGameMode().isInvulnerable()) continue;
 
                 if (point.distanceSquared(target.getLocation().add(0, 1.0, 0)) <= getDefaultAbilityProperty("hit-radius", 1.0)) {
                     // Apply 7 hearts (14 HP) and Weakness II for 10s, Glowing for 5, and Slowness 1 for 5s
