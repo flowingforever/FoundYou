@@ -34,7 +34,6 @@ public class GameFunctions {
         var world = player.getWorld();
         var config = YamlConfiguration.loadConfiguration(new File(world.getWorldFolder(), "map_config.yml"));
         var jarona = Jarona.getInstance();
-        var plugin = FoundYou.getInstance();
         jarona.getServer().getPluginManager().callEvent(new GamePlayerDeathEvent(player, RoleUtil.getRole(player)));
         player.setGameMode(GameMode.SPECTATOR);
         world.playSound(
@@ -51,7 +50,7 @@ public class GameFunctions {
         var time = config.getInt("additional-time", 900);
         addGameTime(world, time);
 
-        var svcPlugin = plugin.getVoicechatPlugin();
+        var svcPlugin = jarona.getVoicechatPlugin();
         if (svcPlugin != null) {
             svcPlugin.addSpectator(player);
         }
@@ -83,6 +82,10 @@ public class GameFunctions {
                         }
                     }
             );
+            var svcPlugin = FoundYou.getInstance().getVoicechatPlugin();
+            if (svcPlugin != null) {
+                svcPlugin.addHunter(player);
+            }
         } else {
             color = NamedTextColor.GREEN;
             title = Title.title(

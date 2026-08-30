@@ -16,11 +16,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class FYVoicechatPlugin implements VoicechatPlugin {
     private VoicechatServerApi serverApi;
-    private final Map<UUID, Group> spectatorGroups; // game to spectator group map
     private final Map<UUID, Group> hunterGroups; // game to hunter group map
 
     public FYVoicechatPlugin() {
-        this.spectatorGroups = new ConcurrentHashMap<>();
         this.hunterGroups = new ConcurrentHashMap<>();
     }
 
@@ -34,39 +32,6 @@ public class FYVoicechatPlugin implements VoicechatPlugin {
         registration.registerEvent(VoicechatServerStartedEvent.class, event -> {
             serverApi = event.getVoicechat();
         });
-
-        registration.registerEvent(MicrophonePacketEvent.class, event -> {
-            var connection = event.getSenderConnection();
-            if (connection == null) return;
-            var player = Bukkit.getPlayer(connection.getPlayer().getUuid());
-            if (player == null) return;
-            if (!player.hasPotionEffect(PotionEffectType.UNLUCK)) return;
-            event.cancel();
-        });
-    }
-
-    public void addSpectator(Player player) {
-        if (serverApi == null) return;
-        var connection = serverApi.getConnectionOf(player.getUniqueId());
-        if (connection == null) return;
-        var world = player.getWorld();
-        try {
-            var gameUUID = UUID.fromString(world.getKey().value());
-            Group group;
-            if (spectatorGroups.containsKey(gameUUID)) {
-                group = spectatorGroups.get(gameUUID);
-            } else {
-                group = serverApi.groupBuilder()
-                        .setHidden(true)
-                        .setId(UUID.randomUUID())
-                        .setName("Game Spectators")
-                        .setPersistent(false)
-                        .setType(Group.Type.OPEN)
-                        .build();
-                spectatorGroups.put(gameUUID, group);
-            }
-            connection.setGroup(group);
-        } catch (RuntimeException ignored) {}
     }
 
     public void addHunter(Player player) {

@@ -143,7 +143,7 @@ public class FoundYouGame extends GameWithMap {
             }
         });
 
-        timedCondition.setHudCondition(_ -> true);
+        timedCondition.setHudCondition((_, _) -> true);
         timedCondition.setDuration(gameLength + graceLength);
 
         // tab stuffs

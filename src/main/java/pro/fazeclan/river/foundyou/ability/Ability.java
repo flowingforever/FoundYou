@@ -72,7 +72,7 @@ public class Ability implements Listener {
 
         condition.reset();
         condition.setHud(hud);
-        condition.setHudCondition(c -> true);
+        condition.setHudCondition((_, _) -> true);
         condition.setPriority(200);
     }
 
@@ -90,7 +90,7 @@ public class Ability implements Listener {
 
         condition.reset();
         condition.setHud(hud);
-        condition.setHudCondition(c -> true);
+        condition.setHudCondition((_, _) -> true);
         condition.setPriority(200);
     }
 
@@ -109,7 +109,7 @@ public class Ability implements Listener {
 
         condition.reset();
         condition.setHud(hud);
-        condition.setHudCondition(_ -> true);
+        condition.setHudCondition((_, _) -> true);
         condition.setPriority(200);
     }
 
