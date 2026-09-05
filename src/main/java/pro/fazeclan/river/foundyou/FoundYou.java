@@ -65,7 +65,6 @@ public final class FoundYou extends JavaPlugin {
         pluginManager.registerEvents(new GameListeners(), this);
         pluginManager.registerEvents(new AbilityListeners(), this);
         pluginManager.registerEvents(new StatisticListeners(), this);
-        pluginManager.registerEvents(new NametagListener(), this);
         pluginManager.registerEvents(new AchievementListeners(), this);
 
         var command = Commands.literal("foundyou")

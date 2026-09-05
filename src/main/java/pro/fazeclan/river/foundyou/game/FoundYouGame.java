@@ -1,5 +1,6 @@
 package pro.fazeclan.river.foundyou.game;
 
+import gg.lode.sign.api.SignAPI;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Location;
@@ -168,6 +169,14 @@ public class FoundYouGame extends GameWithMap {
 
         if (!areRunnersAlive(players) || !areHuntersAlive(players)) {
             GameUtil.endGame(world);
+        }
+
+        for (var target : players) {
+            var nametag = SignAPI.getNametagManager().get(target);
+            for (var viewer : players) {
+                if (RoleUtil.isSameFaction(viewer, target) || RoleUtil.getFaction(viewer) == Faction.RUNNERS) continue;
+                nametag.hide(viewer);
+            }
         }
 
         if (tick == 100) {

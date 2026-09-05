@@ -1,10 +1,9 @@
 package pro.fazeclan.river.foundyou.util;
 
+import gg.lode.sign.api.SignAPI;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
-import org.alexdev.unlimitednametags.api.UNTPaperAPI;
-import org.apache.commons.lang3.function.TriFunction;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
@@ -76,7 +75,7 @@ public class GameFunctions {
                     "name_" + player.getUniqueId(),
                      (QuadFunction<Player, Player, NameContext, GameValues, String>) (t, v, ctx, vl) -> {
                         if (ctx.equals(NameContext.TABLIST)) {
-                            return "<red>❤ %jarona_nickname%</red>";
+                            return "<red>\uD83E\uDE93 %jarona_nickname%</red>";
                         } else {
                             return "<red><b>HUNTER</b></red><newline>%jarona_nickname%";
                         }
@@ -114,10 +113,9 @@ public class GameFunctions {
     }
 
     public static void removePlayer(Player player) {
-        var manager = UNTPaperAPI.getInstance();
+        var nametag = SignAPI.getNametagManager().get(player);
         RoleUtil.removeRoles(player);
-        manager.removeNametagOverride(player);
-        manager.setNametagSeeThrough(player, true);
+        nametag.release();
         NametagUtil.showPlayerNametagToAll(player);
         player.getScoreboardTags().removeIf(tag -> tag.startsWith("foundyoufaction"));
         ConditionUtil.getPlayerConditions(player).clear();
