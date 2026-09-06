@@ -1,6 +1,7 @@
 # Found You!
 
 ### Requires [Jarona](https://github.com/flowingforever/Jarona) (And all its dependencies)
+### Requires [NBTAPI](https://modrinth.com/plugin/nbtapi)
 
 This plugin was born when my friends and I discovered a map, like, a year ago where you play as a bunch of hiders and a few seekers who would go around and kill people. It had like classes with abilities and all, but it felt a bit lacking, so I thought I could probably make something better.
 
