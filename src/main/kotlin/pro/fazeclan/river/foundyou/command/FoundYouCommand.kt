@@ -13,6 +13,7 @@ object FoundYouCommand : CommandTree<CommandSourceStack> {
             then(ConfigCommand.command())
             then(PlayerCommand.command())
             then(AbilityCommand.command())
+            then(MapCommand.command())
         }
     }
 }

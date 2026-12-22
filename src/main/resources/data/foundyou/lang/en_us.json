@@ -24,6 +24,7 @@
 
   "foundyou.command.ability.reloaded": "<green>Reloaded ability configurations!</green>",
   "foundyou.command.config.reloaded": "<green>Reloaded general configuration!</green>",
+  "foundyou.command.map.reloaded": "<green>Reloaded maps!</green>",
   "foundyou.command.role.reloaded": "<green>Reloaded role registry!</green>",
   "foundyou.command.role.given_items": "<green>Given all the items in <role>!</green>",
   "foundyou.command.player.not_in_game": "<red>This player isn't in a game!</red>",
