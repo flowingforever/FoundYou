@@ -1,0 +1,13 @@
+{
+  "active-window": 3,
+  "sound": {
+  "hit": {
+      "defender": "minecraft:block.anvil.land",
+      "attacker": "minecraft:block.amethyst_block.break"
+    },
+    "miss": "minecraft:entity.player.big_fall",
+    "window": "minecraft:entity.villager.work_toolsmith"
+  },
+  "cooldown": 35,
+  "uses": 2
+}

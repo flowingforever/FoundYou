@@ -1,0 +1,11 @@
+{
+  "speed":  {
+    "duration": 3,
+    "amplifier": 2
+  },
+  "weakness": {
+    "duration": 4,
+    "amplifier": 3
+  },
+  "cooldown": 40
+}

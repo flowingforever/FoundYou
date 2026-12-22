@@ -1,0 +1,13 @@
+{
+  "radius": 3.25,
+  "particle": {
+    "size": 1.2,
+    "color": {
+      "blue":  0,
+      "red":  255,
+      "green":  140
+    }
+  },
+  "cooldown": 60,
+  "lifetime": 130
+}

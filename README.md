@@ -1,8 +1,8 @@
 # Found You!
 
-### Requires [Jarona](https://github.com/flowingforever/Jarona) (And all its dependencies)
+### Supports [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)!
 
-This plugin was born when my friends and I discovered a map, like, a year ago where you play as a bunch of hiders and a few seekers who would go around and kill people. It had like classes with abilities and all, but it felt a bit lacking, so I thought I could probably make something better.
+This plugin (now mod) was born when my friends and I discovered a map, like, a year ago where you play as a bunch of hiders and a few seekers who would go around and kill people. It had like classes with abilities and all, but it felt a bit lacking, so I thought I could probably make something better.
 
 Whether this is better compared to the original map, it's up for debate, but this plugin is a Hide and Seek-esque minigame! (Roles and maps not included) Hunt down runners traversing the map, with a handful of abilities for roles that you may create! Each kill adds more time to the counter.
 
@@ -21,8 +21,6 @@ My Friends - Feedback and whatnot for this project!! Every little bit counts and
 - [ ] Info Commands/Menus
 - [ ] Documentation (Mainly for setting up your own maps and roles, as they're all behind commands at the moment.)
 - [ ] Player Statistics
-- [ ] Achievements and/or Challenges
-- [X] Map Voting
 - [ ] Account for Parties in Queue
 - [ ] Game Modifiers
   - [ ] Infection

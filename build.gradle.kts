@@ -1,56 +1,73 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    id("java-library")
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
-    id("com.gradleup.shadow") version "9.5.1"
-    id("xyz.jpenilla.run-paper") version "3.0.2"
-    id("io.freefair.lombok") version "9.5.0"
+    id("net.fabricmc.fabric-loom")
+    `maven-publish`
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
+    id("net.casualchampionships.joystick") version "1.0.5"
 }
 
 repositories {
-    mavenCentral()
-    maven {
-        name = "CodeMC"
-        url = uri("https://repo.codemc.io/repository/maven-public")
-    }
-    maven { url = uri("https://maven.pvphub.me/tofaa") }
-    maven { url = uri("https://jitpack.io") }
-    maven { url = uri("https://maven.maxhenkel.de/repository/public") }
+    maven("https://maven.casualchampionships.net/snapshots/")
+    maven("https://maven.maxhenkel.de/repository/public")
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.2.build.+")
-    compileOnly(files("../Jarona/build/libs/Jarona-" + providers.gradleProperty("jarona_version").get() + "-all.jar"))
-    compileOnly("de.tr7zw:item-nbt-api-plugin:2.15.7")
-    compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.20")
-    compileOnly("com.github.Lodestones:Sign-API:1.0.0")
+    minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
+    implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
+
+    implementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
+    implementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
+    include(implementation("xyz.nucleoid:server-translations-api:3.2.0+26.3")!!)
+    include(implementation("net.kyori:adventure-platform-fabric:7.3.0")!!)
+
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:${providers.gradleProperty("voicechat_api_version").get()}")
+}
+
+arcade {
+    version = providers.gradleProperty("arcade_version")
+    modules("arcade")
+}
+
+tasks.processResources {
+    val version = version
+    inputs.property("version", version)
+
+    filesMatching("fabric.mod.json") {
+        expand("version" to version)
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 25
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_25
+    }
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
-tasks {
-    build {
-        dependsOn(shadowJar)
-    }
+tasks.jar {
+    val projectName = project.name
+    inputs.property("projectName", projectName)
 
-    runServer {
-        // Configure the Minecraft version for our task.
-        // This is the only required configuration besides applying the plugin.
-        // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("26.2")
-        jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
-        pluginJars(files("../Jarona/build/libs/Jarona-" + providers.gradleProperty("jarona_version").get() + "-all.jar"))
-        downloadPlugins {
-            modrinth("packetevents", "2.13.0+spigot")
-            modrinth("nbtapi", "2.15.7")
-        }
+    from("LICENSE") {
+        rename { "${it}_$projectName" }
     }
+}
 
-    processResources {
-        val props = mapOf("version" to version)
-        filesMatching("paper-plugin.yml") {
-            expand(props)
+publishing {
+    publications {
+        register<MavenPublication>("mavenJava") {
+            from(components["java"])
         }
     }
 }

@@ -1,0 +1,8 @@
+{
+  "backstab-dot-threshold": 0.5,
+  "punish-duration": 5,
+  "backstab-multiplier": 1.5,
+  "duration": 10,
+  "cooldown": 90,
+  "normal-hit-multiplier": 0.75
+}

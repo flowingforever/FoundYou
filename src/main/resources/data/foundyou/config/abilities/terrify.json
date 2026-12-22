@@ -1,0 +1,8 @@
+{
+  "speed": 10,
+  "darkness": 5,
+  "aura-darkness": 2,
+  "aura-radius": 5,
+  "cooldown": 75,
+  "glow": 3
+}

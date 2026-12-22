@@ -1,0 +1,11 @@
+{
+  "minimum-movement": 0.2,
+  "cooldown": 0.2,
+  "particle":  {
+    "blue": 220,
+    "red": 220,
+    "green": 220,
+    "size": 1
+  },
+  "view-range": 24
+}

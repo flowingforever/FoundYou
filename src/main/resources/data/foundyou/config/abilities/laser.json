@@ -1,0 +1,9 @@
+{
+  "success-cooldown": 3,
+  "failed-cooldown": 20,
+  "beam-step": 0.2,
+  "hitbox-size": 0.35,
+  "damage": 6,
+  "beam-range": 7,
+  "reveal-radius": 7
+}

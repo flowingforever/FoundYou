@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "foundyou",
+  "version": "${version}",
+  "name": "FoundYou",
+  "description": "Hide and Seeking! Wowow!",
+  "authors": [
+    "riversflowing",
+    "Sonicdude"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      {
+        "value": "pro.fazeclan.river.foundyou.FoundYou",
+        "adapter": "kotlin"
+      }
+    ],
+    "voicechat": [
+      "pro.fazeclan.river.foundyou.compat.FYVoicechatPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*"
+  },
+  "suggests": {
+    "voicechat": "*"
+  }
+}
