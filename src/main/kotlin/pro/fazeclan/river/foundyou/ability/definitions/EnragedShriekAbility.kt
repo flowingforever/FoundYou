@@ -43,7 +43,7 @@ class EnragedShriekAbility : Ability(FoundYou.id("shriek"), ItemStack(Items.SCUL
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 35)
+            val cooldown = getDefaultInt(game, "cooldown", 35)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -53,8 +53,8 @@ class EnragedShriekAbility : Ability(FoundYou.id("shriek"), ItemStack(Items.SCUL
                 }
             }
 
-            val charge = getDefaultInt("charge", 3)
-            val range = getDefaultDouble("glowing-range", 25.0)
+            val charge = getDefaultInt(game, "charge", 3)
+            val range = getDefaultDouble(game, "glowing_range", 25.0)
             val rangeSq = range * range
 
             for (victim in game.level.players()) {
@@ -110,9 +110,9 @@ class EnragedShriekAbility : Ability(FoundYou.id("shriek"), ItemStack(Items.SCUL
 
         level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2.0f, 1.0f)
 
-        val maxDist = getDefaultDouble("range", 15.0)
-        val step = getDefaultDouble("step", 0.5)
-        val hitRadiusSq = getDefaultDouble("hit-radius", 1.0)
+        val maxDist = getDefaultDouble(game, "range", 15.0)
+        val step = getDefaultDouble(game, "step", 0.5)
+        val hitRadiusSq = getDefaultDouble(game, "hit_radius", 1.0)
 
         var d = 0.0
         while (d <= maxDist) {

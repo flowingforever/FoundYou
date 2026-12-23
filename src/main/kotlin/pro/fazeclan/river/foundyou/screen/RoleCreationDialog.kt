@@ -5,7 +5,6 @@ import net.casual.arcade.guis.utils.dialog.CustomAll
 import net.casual.arcade.guis.utils.dialog.DialogWidth
 import net.minecraft.core.Holder
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.network.chat.Component
 import net.minecraft.server.dialog.DialogAction
 import net.minecraft.server.level.ServerPlayer
 import pro.fazeclan.river.foundyou.FoundYou

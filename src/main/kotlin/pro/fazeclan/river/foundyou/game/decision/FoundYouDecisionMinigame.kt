@@ -22,11 +22,12 @@ import net.casual.arcade.utils.level.set
 import net.casual.arcade.utils.math.location.Location
 import net.casual.arcade.utils.math.location.LocationWithLevel
 import net.casual.arcade.utils.player.clearPlayerInventory
-import net.casual.arcade.utils.player.clearTitle
 import net.casual.arcade.utils.player.resetExperience
 import net.casual.arcade.utils.player.resetHealth
 import net.casual.arcade.utils.player.resetHunger
 import net.casual.arcade.utils.player.sendActionBarMessage
+import net.casual.arcade.virtual.visuals.tab.VanillaPlayerListEntries
+import net.casual.arcade.virtual.visuals.tab.VirtualPlayerList
 import net.minecraft.core.BlockPos
 import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
@@ -45,6 +46,7 @@ import pro.fazeclan.river.foundyou.game.decision.command.FoundYouDecisionVoteCom
 import pro.fazeclan.river.foundyou.game.decision.hud.FoundYouDecisionCountdown
 import pro.fazeclan.river.foundyou.game.decision.vote.FoundYouMapVote
 import pro.fazeclan.river.foundyou.module.FoundYouModules
+import pro.fazeclan.river.foundyou.room.RoomSettings
 import pro.fazeclan.river.foundyou.util.FormattingUtil
 import java.util.UUID
 
@@ -53,7 +55,10 @@ class FoundYouDecisionMinigame(
     uuid: UUID
 ) : Minigame(server, uuid, ID, FoundYouDecisionPhase.entries) {
 
-    private var activeGame: FoundYouGame? = null
+    var activeGame: FoundYouGame? = null
+        private set
+
+    val roomSettings: RoomSettings = RoomSettings()
 
     val level: ServerLevel get() = this.levels.require(ID)
 
@@ -78,10 +83,10 @@ class FoundYouDecisionMinigame(
     }
 
     private fun checkAllReady() {
-        if (!this.state.isAt(FoundYouDecisionPhase.Starting)) return
+        if (!this.state.isAt(FoundYouDecisionPhase.STARTING)) return
         val playing = this.players.playing
-        if (playing.isNotEmpty() && playing.all(this::ready)) {
-            this.phases.set(FoundYouDecisionPhase.Playing)
+        if (playing.size >= MIN_PLAYERS && playing.all(this::ready)) {
+            this.phases.set(FoundYouDecisionPhase.PLAYING)
         }
     }
 
@@ -111,13 +116,13 @@ class FoundYouDecisionMinigame(
         if (this.closed) return
         if (this.activeGame === game) {
             this.activeGame = null
-            this.phases.set(FoundYouDecisionPhase.Waiting)
+            this.phases.set(FoundYouDecisionPhase.WAITING)
         }
         game.players.transferTo(this)
     }
 
     private fun createFoundYouGame(): FoundYouGame? {
-        if (this.players.onlinePlayerCount == 0) return null
+        if (this.players.onlinePlayerCount < MIN_PLAYERS) return null
 
         val votedId = this.votes.selected(this.level.random)
         val mapId = votedId ?: FoundYouModules.ids().let { ids ->
@@ -129,13 +134,14 @@ class FoundYouDecisionMinigame(
             ?: FoundYouModules.ids().firstOrNull()?.let { FoundYouModules.get(it) }
             ?: return null
 
-        return FoundYouGame(this.server, UUID.randomUUID(), module)
+        return FoundYouGame(this.server, UUID.randomUUID(), module, this.roomSettings.copy())
     }
 
     @Listener
     private fun init(event: MinigameInitializeEvent) {
         this.initLevel()
         this.initPhases()
+        this.initTabList()
 
         this.levels.spawn = MinigameLevelManager.SpawnLocation.global(
             LocationWithLevel(
@@ -193,10 +199,11 @@ class FoundYouDecisionMinigame(
     private fun handleRemovePlayer(event: MinigameRemovePlayerEvent) {
         this.votes.rescind(event.player)
 
-        if (this.state.isAt(FoundYouDecisionPhase.Playing)) return
+        if (this.state.isAt(FoundYouDecisionPhase.PLAYING)) return
 
-        if (this.players.onlinePlayerCount == 0) {
-            this.phases.set(FoundYouDecisionPhase.Waiting)
+        val remaining = this.players.all.count { it != event.player }
+        if (remaining < MIN_PLAYERS) {
+            this.phases.set(FoundYouDecisionPhase.WAITING)
             return
         }
 
@@ -257,23 +264,32 @@ class FoundYouDecisionMinigame(
     }
 
     private fun initPhases() {
-        this.phases.coroutines[FoundYouDecisionPhase.Waiting] = this::waitingLogic
-        this.phases.coroutines[FoundYouDecisionPhase.Starting] = this::startingLogic
-        this.phases.coroutines[FoundYouDecisionPhase.Playing] = this::playingLogic
+        this.phases.coroutines[FoundYouDecisionPhase.WAITING] = this::waitingLogic
+        this.phases.coroutines[FoundYouDecisionPhase.STARTING] = this::startingLogic
+        this.phases.coroutines[FoundYouDecisionPhase.PLAYING] = this::playingLogic
+    }
+
+    private fun initTabList() {
+        val playerList = VirtualPlayerList(
+            this.server,
+            VanillaPlayerListEntries(supplier = { this.players.all.toList() })
+        )
+        playerList.header.set(FormattingUtil.translate("foundyou.game.tablist.header"))
+        this.visuals.setPlayerListDisplay(playerList)
     }
 
     private suspend fun waitingLogic() {
         this.votes.clear()
         this.clearReadyPlayers()
 
-        while (this.players.onlinePlayerCount == 0) {
+        while (this.players.onlinePlayerCount < MIN_PLAYERS) {
             this.events.await<MinigameAddPlayerEvent>()
         }
     }
 
     private suspend fun startingLogic() {
         try {
-            this.countdown.transition(players = this.players::all)
+            this.countdown.transition(duration = 60.Seconds, players = this.players::all)
         } finally {
             this.countdown.afterTransition(this.players.all)
         }
@@ -282,7 +298,7 @@ class FoundYouDecisionMinigame(
     private suspend fun playingLogic() {
         val game = this.createFoundYouGame()
         if (game == null) {
-            this.phases.set(FoundYouDecisionPhase.Waiting)
+            this.phases.set(FoundYouDecisionPhase.WAITING)
             return
         }
 
@@ -298,5 +314,6 @@ class FoundYouDecisionMinigame(
     companion object {
         val ID: Identifier = FoundYou.id("decision")
         private val READY: Identifier = FoundYou.id("ready")
+        private const val MIN_PLAYERS: Int = 2
     }
 }

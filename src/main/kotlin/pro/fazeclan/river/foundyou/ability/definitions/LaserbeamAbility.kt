@@ -41,7 +41,7 @@ class LaserbeamAbility : Ability(FoundYou.id("laser"), ItemStack(Items.SOUL_LANT
             }
             if (!condition.isAvailable) return@register
 
-            var cooldown = getDefaultInt("failed-cooldown", 20)
+            var cooldown = getDefaultInt(game, "failed_cooldown", 20)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -54,7 +54,7 @@ class LaserbeamAbility : Ability(FoundYou.id("laser"), ItemStack(Items.SOUL_LANT
             game.level.playSound(null, player.x, player.y, player.z, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, SoundSource.PLAYERS, 1.0f, 2.0f)
 
             if (fireBeam(game, player)) {
-                cooldown = getDefaultInt("success-cooldown", 3)
+                cooldown = getDefaultInt(game, "success_cooldown", 3)
                 game.level.playSound(null, player.x, player.y, player.z, SoundEvents.TRIAL_SPAWNER_OPEN_SHUTTER, SoundSource.PLAYERS, 1.0f, 2.0f)
             }
 
@@ -76,8 +76,8 @@ class LaserbeamAbility : Ability(FoundYou.id("laser"), ItemStack(Items.SOUL_LANT
         val level = game.level
         val start = shooter.position().add(0.0, 1.2, 0.0)
         val direction = shooter.lookAngle.normalize()
-        val maxRange = getDefaultDouble("beam-range", 7.0)
-        val hitboxSize = getDefaultDouble("hitbox-size", 0.35)
+        val maxRange = getDefaultDouble(game, "beam_range", 7.0)
+        val hitboxSize = getDefaultDouble(game, "hitbox_size", 0.35)
         val end = start.add(direction.scale(maxRange))
 
         val blockHit = level.clip(ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter))
@@ -117,7 +117,7 @@ class LaserbeamAbility : Ability(FoundYou.id("laser"), ItemStack(Items.SOUL_LANT
     }
 
     private fun spawnBeamParticles(game: FoundYouGame, start: Vec3, direction: Vec3, beamLength: Double) {
-        val step = getDefaultDouble("beam-step", 0.2).coerceAtLeast(0.05)
+        val step = getDefaultDouble(game, "beam_step", 0.2).coerceAtLeast(0.05)
         var distance = 0.0
         while (distance <= beamLength) {
             val pos = start.add(direction.scale(distance))
@@ -127,10 +127,10 @@ class LaserbeamAbility : Ability(FoundYou.id("laser"), ItemStack(Items.SOUL_LANT
     }
 
     private fun handleSuccessfulHit(game: FoundYouGame, shooter: ServerPlayer, target: ServerPlayer) {
-        target.hurtServer(game.level, game.level.damageSources().playerAttack(shooter), getDefaultDouble("damage", 6.0).toFloat())
+        target.hurtServer(game.level, game.level.damageSources().playerAttack(shooter), getDefaultDouble(game, "damage", 6.0).toFloat())
         shooter.addEffect(MobEffectInstance(MobEffects.SPEED, SPEED_DURATION_TICKS, 0, false, false, true))
 
-        val revealRadius = getDefaultDouble("reveal-radius", 7.0)
+        val revealRadius = getDefaultDouble(game, "reveal_radius", 7.0)
         val radiusSq = revealRadius * revealRadius
         for (nearby in game.level.players()) {
             if (nearby.position().distanceToSqr(target.position()) > radiusSq && !nearby.isSpectator) continue

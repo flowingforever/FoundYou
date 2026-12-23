@@ -14,6 +14,7 @@ object FoundYouCommand : CommandTree<CommandSourceStack> {
             then(PlayerCommand.command())
             then(AbilityCommand.command())
             then(MapCommand.command())
+            then(RoomCommand.command())
         }
     }
 }

@@ -21,7 +21,7 @@ class FoundYouDecisionReadyCommand(
     }
 
     private fun ready(context: CommandContext<CommandSourceStack>): Int {
-        if (!this.voting.state.isAt(FoundYouDecisionPhase.Starting)) {
+        if (!this.voting.state.isAt(FoundYouDecisionPhase.STARTING)) {
             return context.source.fail("The game isn't planned on starting just yet.")
         }
         val player = context.source.playerOrException

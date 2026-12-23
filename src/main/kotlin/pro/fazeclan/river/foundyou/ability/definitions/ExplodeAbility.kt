@@ -2,8 +2,6 @@ package pro.fazeclan.river.foundyou.ability.definitions
 
 import net.casual.arcade.utils.TimeUtils.Ticks
 import net.minecraft.core.particles.ParticleTypes
-import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -65,7 +63,7 @@ class ExplodeAbility : Ability(FoundYou.id("explode"),
 
     private fun handleExplosionBuildup(game: FoundYouGame, player: ServerPlayer) {
         val deathPos = player.position()
-        val delay = getDefaultInt("delay", 5)
+        val delay = getDefaultInt(game, "delay", 5)
 
         fun scheduleBeep(step: Int) {
             if (game.closed) return
@@ -106,10 +104,10 @@ class ExplodeAbility : Ability(FoundYou.id("explode"),
             0.7f
         )
 
-        val radius = getDefaultDouble("radius", 5.0)
+        val radius = getDefaultDouble(game, "radius", 5.0)
         val radiusSq = radius * radius
-        val damage = getDefaultDouble("damage", 10.0).toFloat()
-        val velocityMultiplier = getDefaultDouble("velocity-multiplier", 1.1)
+        val damage = getDefaultDouble(game, "damage", 10.0).toFloat()
+        val velocityMultiplier = getDefaultDouble(game, "velocity_multiplier", 1.1)
 
         for (nearby in game.level.players()) {
             if (nearby == player) continue

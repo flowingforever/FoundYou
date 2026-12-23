@@ -41,7 +41,7 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
             if (player.cooldowns.isOnCooldown(crossbow)) return@register
             if (!consumeArrow(player)) return@register
 
-            val cooldown = getDefaultInt("cooldown", 30)
+            val cooldown = getDefaultInt(game, "cooldown", 30)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -57,9 +57,9 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
             game.level.playSound(null, player.x, player.y, player.z, chainBreak, SoundSource.PLAYERS, 1.0f, 0.5f)
 
             fireParticleBeam(game, player)
-            applyRecoil(player)
+            applyRecoil(game, player)
 
-            player.cooldowns.addCooldown(crossbow, getDefaultInt("crossbow-cooldown", 5) * 20)
+            player.cooldowns.addCooldown(crossbow, getDefaultInt(game, "crossbow_cooldown", 5) * 20)
             player.sendSystemMessage(
                 FormattingUtil.translateFor(
                     player,
@@ -96,8 +96,8 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
         val level = game.level
         val start = player.eyePosition
         val direction = player.lookAngle.normalize()
-        val maxRange = getDefaultDouble("beam-range", 5.0)
-        val hitboxSize = getDefaultDouble("hitbox-size", 0.35)
+        val maxRange = getDefaultDouble(game, "beam_range", 5.0)
+        val hitboxSize = getDefaultDouble(game, "hitbox_size", 0.35)
         val end = start.add(direction.scale(maxRange))
 
         val blockHit = level.clip(ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
@@ -117,19 +117,19 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
 
         val beamLength = if (entityHit != null && entityHit.entity is LivingEntity) {
             val target = entityHit.entity as LivingEntity
-            target.hurtServer(level, level.damageSources().playerAttack(player), getDefaultDouble("damage", 12.0).toFloat())
+            target.hurtServer(level, level.damageSources().playerAttack(player), getDefaultDouble(game, "damage", 12.0).toFloat())
             entityHit.location.distanceTo(start)
         } else {
             blockDist
         }
 
-        val r = getDefaultInt("particle.red", 255) and 0xFF
-        val g = getDefaultInt("particle.green", 125) and 0xFF
-        val b = getDefaultInt("particle.blue", 20) and 0xFF
+        val r = getDefaultInt(game, "particle.red", 255) and 0xFF
+        val g = getDefaultInt(game, "particle.green", 125) and 0xFF
+        val b = getDefaultInt(game, "particle.blue", 20) and 0xFF
         val colorInt = (r shl 16) or (g shl 8) or b
-        val dust = DustParticleOptions(colorInt, getDefaultDouble("particle.size", 1.25).toFloat())
+        val dust = DustParticleOptions(colorInt, getDefaultDouble(game, "particle.size", 1.25).toFloat())
 
-        val step = getDefaultDouble("beam-step", 0.25).coerceAtLeast(0.05)
+        val step = getDefaultDouble(game, "beam_step", 0.25).coerceAtLeast(0.05)
         var distance = 0.0
         while (distance <= beamLength) {
             val pos = start.add(direction.scale(distance))
@@ -138,9 +138,9 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
         }
     }
 
-    private fun applyRecoil(player: ServerPlayer) {
-        val raw = player.lookAngle.normalize().scale(-getDefaultDouble("recoil-strength", 1.29))
-        val recoil = Vec3(raw.x, max(raw.y, getDefaultDouble("recoil-verticality", 0.34)), raw.z)
+    private fun applyRecoil(game: FoundYouGame, player: ServerPlayer) {
+        val raw = player.lookAngle.normalize().scale(-getDefaultDouble(game, "recoil_strength", 1.29))
+        val recoil = Vec3(raw.x, max(raw.y, getDefaultDouble(game, "recoil_verticality", 0.34)), raw.z)
         player.deltaMovement = recoil
         player.syncVelocity = true
     }

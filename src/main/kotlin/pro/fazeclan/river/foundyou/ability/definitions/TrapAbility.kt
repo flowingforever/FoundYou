@@ -40,7 +40,7 @@ class TrapAbility : Ability(FoundYou.id("trap"), ItemStack(Items.POINTED_DRIPSTO
                 game.scheduler.schedule(10.Ticks) {
                     if (game.closed) return@schedule
                     if (traps.isNotEmpty()) {
-                        val radiusSq = getDefaultDouble("radius", 3.25).let { it * it }
+                        val radiusSq = getDefaultDouble(game, "radius", 3.25).let { it * it }
                         for ((position) in traps) {
                             for (p in game.level.players()) {
                                 if (!RoleUtil.isAlive(p)) continue
@@ -75,20 +75,20 @@ class TrapAbility : Ability(FoundYou.id("trap"), ItemStack(Items.POINTED_DRIPSTO
                 game.scheduler.schedule(5.Ticks) {
                     if (game.closed) return@schedule
                     if (traps.isNotEmpty()) {
-                        val r = getDefaultInt("particle.color.red", 255) and 0xFF
-                        val g = getDefaultInt("particle.color.green", 140) and 0xFF
-                        val b = getDefaultInt("particle.color.blue", 0) and 0xFF
+                        val r = getDefaultInt(game, "particle.color.red", 255) and 0xFF
+                        val g = getDefaultInt(game, "particle.color.green", 140) and 0xFF
+                        val b = getDefaultInt(game, "particle.color.blue", 0) and 0xFF
                         val colorInt = (r shl 16) or (g shl 8) or b
-                        val dust = DustParticleOptions(colorInt, getDefaultDouble("particle.size", 1.2).toFloat())
+                        val dust = DustParticleOptions(colorInt, getDefaultDouble(game, "particle.size", 1.2).toFloat())
 
-                        for (trap in traps) {
+                        for ((position) in traps) {
                             var dy = 0.0
                             while (dy <= 3.5) {
                                 game.level.sendParticles(
                                     dust,
-                                    trap.position.x,
-                                    trap.position.y + 0.10 + dy,
-                                    trap.position.z,
+                                    position.x,
+                                    position.y + 0.10 + dy,
+                                    position.z,
                                     4,
                                     0.02,
                                     0.02,
@@ -118,8 +118,8 @@ class TrapAbility : Ability(FoundYou.id("trap"), ItemStack(Items.POINTED_DRIPSTO
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 60)
-            val lifetimeSeconds = getDefaultInt("lifetime", 130)
+            val cooldown = getDefaultInt(game, "cooldown", 60)
+            val lifetimeSeconds = getDefaultInt(game, "lifetime", 130)
 
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L

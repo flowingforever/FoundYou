@@ -13,7 +13,6 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.damagesource.DamageTypes
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.level.block.Blocks
-import pro.fazeclan.river.foundyou.FoundYou
 import pro.fazeclan.river.foundyou.event.GamePlayerEliminationEvent
 import pro.fazeclan.river.foundyou.game.FoundYouGame
 import pro.fazeclan.river.foundyou.util.GameFunctions
@@ -60,7 +59,7 @@ object GameListeners {
             val victim = event.player
             val attacker = event.source.entity as? ServerPlayer ?: return@register
             if (!RoleUtil.isSameFaction(victim, attacker, game.values)) return@register
-            if (FoundYou.config.getBoolean("friendly-fire", true)) return@register
+            if (game.roomSettings.effectiveFriendlyFire()) return@register
             event.cancel()
         }
 

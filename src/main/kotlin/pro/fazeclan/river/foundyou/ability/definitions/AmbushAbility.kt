@@ -56,7 +56,7 @@ class AmbushAbility : Ability(FoundYou.id("ambush"), ItemStack(Items.GOLDEN_AXE)
             }
             if (!condition.isAvailable) return@register
 
-            val duration = getDefaultInt("duration", 10)
+            val duration = getDefaultInt(game, "duration", 10)
             val now = System.currentTimeMillis()
             val until = activeUntil[player.uuid]
             if (until != null && until > now) {
@@ -64,7 +64,7 @@ class AmbushAbility : Ability(FoundYou.id("ambush"), ItemStack(Items.GOLDEN_AXE)
                 return@register
             }
 
-            val cooldown = getDefaultInt("cooldown", 90)
+            val cooldown = getDefaultInt(game, "cooldown", 90)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -109,12 +109,12 @@ class AmbushAbility : Ability(FoundYou.id("ambush"), ItemStack(Items.GOLDEN_AXE)
             val attacker = event.source.entity as? ServerPlayer
 
             if (attacker != null && activeUntil.containsKey(attacker.uuid)) {
-                if (isBehindPlayer(attacker, victim)) {
+                if (isBehindPlayer(game, attacker, victim)) {
                     game.level.playSound(null, attacker.x, attacker.y, attacker.z, SoundEvents.GHAST_SCREAM, SoundSource.PLAYERS, 1.0f, 0.8f)
-                    event.amount = (event.amount * getDefaultDouble("backstab-multiplier", 1.5)).toFloat()
+                    event.amount = (event.amount * getDefaultDouble(game, "backstab_multiplier", 1.5)).toFloat()
                 } else {
                     game.level.playSound(null, attacker.x, attacker.y, attacker.z, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.PLAYERS, 1.0f, 1.0f)
-                    event.amount = (event.amount * getDefaultDouble("normal-hit-multiplier", 0.75)).toFloat()
+                    event.amount = (event.amount * getDefaultDouble(game, "normal_hit_multiplier", 0.75)).toFloat()
                 }
                 reveal(attacker)
             }
@@ -126,7 +126,7 @@ class AmbushAbility : Ability(FoundYou.id("ambush"), ItemStack(Items.GOLDEN_AXE)
                 victim.addEffect(
                     MobEffectInstance(
                         MobEffects.WEAKNESS,
-                        getDefaultInt("punish-duration", 5) * 20,
+                        getDefaultInt(game, "punish_duration", 5) * 20,
                         0,
                         false,
                         false,
@@ -157,11 +157,11 @@ class AmbushAbility : Ability(FoundYou.id("ambush"), ItemStack(Items.GOLDEN_AXE)
         }
     }
 
-    private fun isBehindPlayer(attacker: ServerPlayer, victim: ServerPlayer): Boolean {
+    private fun isBehindPlayer(game: FoundYouGame, attacker: ServerPlayer, victim: ServerPlayer): Boolean {
         val victimFacing = Vec3(victim.lookAngle.x, 0.0, victim.lookAngle.z)
         val victimToAttacker = Vec3(attacker.x - victim.x, 0.0, attacker.z - victim.z)
         if (victimFacing.lengthSqr() == 0.0 || victimToAttacker.lengthSqr() == 0.0) return false
         val behindDot = victimFacing.normalize().scale(-1.0).dot(victimToAttacker.normalize())
-        return behindDot >= getDefaultDouble("backstab-dot-threshold", 0.5)
+        return behindDot >= getDefaultDouble(game, "backstab_dot_threshold", 0.5)
     }
 }

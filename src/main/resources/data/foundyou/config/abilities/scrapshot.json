@@ -1,15 +1,15 @@
 {
-  "recoil-verticality": 0.34,
+  "recoil_verticality": 0.34,
   "particle": {
     "blue": 20,
     "red": 255,
     "green": 125,
     "size": 1.25
   },
-  "recoil-strength": 1.29,
-  "hitbox-size": 0.35,
+  "recoil_strength": 1.29,
+  "hitbox_size": 0.35,
   "damage": 12,
-  "beam-range": 5,
-  "beam-step": 0.25,
+  "beam_range": 5,
+  "beam_step": 0.25,
   "cooldown": 20
 }

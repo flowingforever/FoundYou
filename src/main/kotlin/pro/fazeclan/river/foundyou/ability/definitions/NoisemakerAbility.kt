@@ -45,7 +45,7 @@ class NoisemakerAbility : Ability(FoundYou.id("noise"), ItemStack(Items.GOAT_HOR
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 45)
+            val cooldown = getDefaultInt(game, "cooldown", 45)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -59,7 +59,7 @@ class NoisemakerAbility : Ability(FoundYou.id("noise"), ItemStack(Items.GOAT_HOR
             game.level.playSound(null, player.x, player.y, player.z, SoundEvents.GOAT_HORN_SOUND_VARIANTS[5].value(), SoundSource.PLAYERS, 10.0f, 1.0f)
 
             val radiusSq = 7.5 * 7.5
-            val blindDuration = getDefaultInt("blindness-duration", 5) * 20
+            val blindDuration = getDefaultInt(game, "blindness_duration", 5) * 20
             for (victim in game.level.players()) {
                 if (victim == player) continue
                 if (!RoleUtil.isAlive(victim)) continue
@@ -69,7 +69,7 @@ class NoisemakerAbility : Ability(FoundYou.id("noise"), ItemStack(Items.GOAT_HOR
                 victim.addEffect(MobEffectInstance(MobEffects.BLINDNESS, blindDuration, 0, false, false, true))
             }
 
-            val duration = getDefaultInt("speed-regen-duration", 8)
+            val duration = getDefaultInt(game, "speed_regen_duration", 8)
             player.addEffect(MobEffectInstance(MobEffects.SPEED, duration * 20, 0, false, false, true))
             player.addEffect(MobEffectInstance(MobEffects.REGENERATION, duration * 20, 0, false, false, true))
 
@@ -85,7 +85,7 @@ class NoisemakerAbility : Ability(FoundYou.id("noise"), ItemStack(Items.GOAT_HOR
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
             val player = event.player
-            val period = getDefaultInt("period", 10) * 20
+            val period = getDefaultInt(game, "period", 10) * 20
             activeRingers.add(player.uuid)
             scheduleRing(player, 20, period)
 

@@ -26,6 +26,7 @@ import pro.fazeclan.river.foundyou.game.decision.FoundYouDecisionMinigameFactory
 import pro.fazeclan.river.foundyou.listener.GameListeners
 import pro.fazeclan.river.foundyou.module.FoundYouModules
 import pro.fazeclan.river.foundyou.role.RoleManager
+import pro.fazeclan.river.foundyou.room.RoomManager
 import pro.fazeclan.river.foundyou.util.FormattingUtil
 
 object FoundYou : ModInitializer {
@@ -74,12 +75,14 @@ object FoundYou : ModInitializer {
         FoundYouMinigameFactory.register(MinigameRegistries.MINIGAME_FACTORY)
 
         GameListeners.registerGlobal()
+        RoomManager.registerGlobal()
 
         GlobalEventHandler.Server.register<ServerStartEvent> { event ->
             server = event.server
             abilityManager = AbilityManager().also { it.registerAbilities() }
         }
         GlobalEventHandler.Server.register<ServerStopEvent> {
+            RoomManager.clear()
             server = null
         }
 

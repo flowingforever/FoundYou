@@ -32,15 +32,15 @@ class RewindAbility : Ability(FoundYou.id("rewind"), ItemStack(Items.CLOCK)) {
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val cooldown = getDefaultInt("cooldown", 60) * 20L
-            val maxUses = getDefaultInt("uses", 2)
+            val cooldown = getDefaultInt(game, "cooldown", 60) * 20L
+            val maxUses = getDefaultInt(game, "uses", 2)
 
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
             }
             if (!condition.isAvailable) return@register
 
-            val duration = getDefaultInt("duration", 5)
+            val duration = getDefaultInt(game, "duration", 5)
             val now = System.currentTimeMillis()
             val until = activeUntil[player.uuid]
             if (until != null && until > now) {
@@ -116,7 +116,7 @@ class RewindAbility : Ability(FoundYou.id("rewind"), ItemStack(Items.CLOCK)) {
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<dark_aqua>\uD83D\uDD52 <green>Ready!</green></dark_aqua> ${buildUses(maxUses, 0)}"
             }

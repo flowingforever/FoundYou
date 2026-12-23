@@ -11,7 +11,6 @@ import net.casual.arcade.utils.math.location.LocationWithLevel
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.StringArgument
-import net.minecraft.server.permissions.Permission
 import net.minecraft.server.permissions.PermissionLevel
 import net.minecraft.world.level.GameType
 import pro.fazeclan.river.foundyou.FoundYou

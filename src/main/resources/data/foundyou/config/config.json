@@ -1,4 +1,4 @@
 {
-  "friendly-fire": true,
-  "role-chance-dividend": 2.0
+  "friendly_fire": true,
+  "role_chance_dividend": 2.0
 }

@@ -82,21 +82,21 @@ class StalkAbility : Ability(FoundYou.id("stalk"),
             if (!isRunner(mover, game)) return@register
             if (!RoleUtil.isAlive(mover)) return@register
 
-            val minMoveDist = getDefaultDouble("minimum-movement", 0.2)
+            val minMoveDist = getDefaultDouble(game, "minimum_movement", 0.2)
             if (prevPos.distanceToSqr(currentPos) < minMoveDist * minMoveDist) return@register
 
-            val stepCooldownMs = (getDefaultDouble("cooldown", 0.2) * 1000.0).toLong()
+            val stepCooldownMs = (getDefaultDouble(game, "cooldown", 0.2) * 1000.0).toLong()
             val now = System.currentTimeMillis()
             val last = lastStepAt.getOrDefault(mover.uuid, 0L)
             if (now - last < stepCooldownMs) return@register
             lastStepAt[mover.uuid] = now
 
-            val r = getDefaultInt("particle.red", 220) and 0xFF
-            val g = getDefaultInt("particle.green", 220) and 0xFF
-            val b = getDefaultInt("particle.blue", 220) and 0xFF
+            val r = getDefaultInt(game, "particle.red", 220) and 0xFF
+            val g = getDefaultInt(game, "particle.green", 220) and 0xFF
+            val b = getDefaultInt(game, "particle.blue", 220) and 0xFF
             val colorInt = (r shl 16) or (g shl 8) or b
-            val footDust = DustParticleOptions(colorInt, getDefaultDouble("particle.size", 1.0).toFloat())
-            val viewRangeSq = getDefaultDouble("view-range", 24.0).let { it * it }
+            val footDust = DustParticleOptions(colorInt, getDefaultDouble(game, "particle.size", 1.0).toFloat())
+            val viewRangeSq = getDefaultDouble(game, "view_range", 24.0).let { it * it }
 
             val stepY = mover.y + 0.05
             for (viewer in game.level.players()) {

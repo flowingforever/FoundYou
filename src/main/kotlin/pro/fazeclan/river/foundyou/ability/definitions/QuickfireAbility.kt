@@ -25,7 +25,7 @@ class QuickfireAbility : Ability(FoundYou.id("quickfire"), ItemStack(Items.ARROW
             if (!consumeArrow(player)) return@register
 
             shootArrow(game, player)
-            player.cooldowns.addCooldown(mainHand, getDefaultInt("cooldown-ticks", 30))
+            player.cooldowns.addCooldown(mainHand, getDefaultInt(game, "cooldown_ticks", 30))
         }
     }
 
@@ -43,7 +43,7 @@ class QuickfireAbility : Ability(FoundYou.id("quickfire"), ItemStack(Items.ARROW
 
     private fun shootArrow(game: FoundYouGame, player: ServerPlayer) {
         val level = game.level
-        val speed = getDefaultDouble("arrow-speed", 3.0)
+        val speed = getDefaultDouble(game, "arrow_speed", 3.0)
         val arrow = Arrow(level, player, ItemStack(Items.ARROW), null)
         val velocity = player.lookAngle.normalize().scale(speed)
         arrow.deltaMovement = velocity

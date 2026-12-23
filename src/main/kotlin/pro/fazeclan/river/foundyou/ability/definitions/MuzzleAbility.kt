@@ -25,11 +25,11 @@ class MuzzleAbility : Ability(FoundYou.id("muzzle"), ItemStack(Items.WOOL.white)
             }
             if (!condition.isAvailable) return@register
 
-            condition.duration = getDefaultInt("cooldown", 45) * 20L
+            condition.duration = getDefaultInt(game, "cooldown", 45) * 20L
 
-            val range = getDefaultDouble("range", 7.0)
+            val range = getDefaultDouble(game, "range", 7.0)
             val rangeSq = range * range
-            val duration = getDefaultInt("duration", 10) * 20
+            val duration = getDefaultInt(game, "duration", 10) * 20
 
             for (victim in game.level.players()) {
                 if (victim == player) continue

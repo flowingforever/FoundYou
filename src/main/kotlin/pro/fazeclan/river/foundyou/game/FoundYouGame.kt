@@ -6,7 +6,9 @@ import net.casual.arcade.minigame.Minigame
 import net.casual.arcade.minigame.annotation.Listener
 import net.casual.arcade.minigame.data.MinigameDataSet
 import net.casual.arcade.minigame.data.impl.MinigameWorldData
+import net.casual.arcade.minigame.events.MinigameCloseEvent
 import net.casual.arcade.minigame.events.MinigameInitializeEvent
+import net.casual.arcade.minigame.events.MinigameRemovePlayerEvent
 import net.casual.arcade.minigame.events.MinigameSetPlayingEvent
 import net.casual.arcade.minigame.managers.MinigameLevelManager
 import net.casual.arcade.nametags.Nametag
@@ -37,6 +39,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.component.ItemAttributeModifiers
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 import net.minecraft.world.level.gamerules.GameRules
+import net.minecraft.world.scores.PlayerTeam
+import net.minecraft.world.scores.Team
+import net.minecraft.world.scores.TeamColor
 import pro.fazeclan.river.foundyou.FoundYou
 import pro.fazeclan.river.foundyou.condition.HudManager
 import pro.fazeclan.river.foundyou.condition.TimedHudCondition
@@ -50,19 +55,20 @@ import pro.fazeclan.river.foundyou.listener.StatisticListeners
 import pro.fazeclan.river.foundyou.module.FoundYouMapData
 import pro.fazeclan.river.foundyou.role.Faction
 import pro.fazeclan.river.foundyou.role.Role
+import pro.fazeclan.river.foundyou.room.RoomSettings
 import pro.fazeclan.river.foundyou.util.FormattingUtil
 import pro.fazeclan.river.foundyou.util.GameFunctions
-import pro.fazeclan.river.foundyou.util.GlowUtil
 import pro.fazeclan.river.foundyou.util.RoleUtil
 import pro.fazeclan.river.foundyou.util.TimeUtil
+import java.util.Optional
 import java.util.UUID
 import java.util.concurrent.ThreadLocalRandom
-import kotlin.math.floor
 
 class FoundYouGame(
     server: MinecraftServer,
     uuid: UUID,
-    val data: MinigameDataSet
+    val data: MinigameDataSet,
+    val roomSettings: RoomSettings = RoomSettings()
 ) : Minigame(server, uuid, ID, FoundYouPhase.entries) {
 
     val mapData: FoundYouMapData = this.data.require(FoundYouMapData.type)
@@ -72,6 +78,9 @@ class FoundYouGame(
     val values: GameValues = GameValues()
 
     val hud: HudManager = HudManager()
+
+    private lateinit var huntersTeam: PlayerTeam
+    private lateinit var runnersTeam: PlayerTeam
 
     fun runnerSpawn(): LocationWithLevel<ServerLevel> = mapData.spawn.with(this.level)
 
@@ -86,6 +95,7 @@ class FoundYouGame(
     private fun init(event: MinigameInitializeEvent) {
         this.initLevel()
         this.initPhases()
+        this.initTeams()
         this.initNametags()
         this.initTabList()
 
@@ -136,6 +146,49 @@ class FoundYouGame(
         this.phases.coroutines[FoundYouPhase.FINISH] = this::finishLogic
     }
 
+    private fun initTeams() {
+        val suffix = this.uuid.toString().substring(0, 8)
+        val scoreboard = this.server.scoreboard
+        this.huntersTeam = (scoreboard.getPlayerTeam("fy_h_$suffix") ?: scoreboard.addPlayerTeam("fy_h_$suffix")).apply {
+            displayName = FormattingUtil.translate("foundyou.game.team.hunter")
+            color = Optional.of(TeamColor.RED)
+            nameTagVisibility = Team.Visibility.NEVER
+            collisionRule = Team.CollisionRule.NEVER
+        }
+        this.runnersTeam = (scoreboard.getPlayerTeam("fy_r_$suffix") ?: scoreboard.addPlayerTeam("fy_r_$suffix")).apply {
+            displayName = FormattingUtil.translate("foundyou.game.team.runner")
+            color = Optional.of(TeamColor.GREEN)
+            nameTagVisibility = Team.Visibility.NEVER
+            collisionRule = Team.CollisionRule.NEVER
+        }
+
+        this.scopes.root.register<MinigameRemovePlayerEvent> { event ->
+            this.removeFromFactionTeam(event.player)
+        }
+
+        this.scopes.root.register<MinigameCloseEvent> {
+            val sb = this.server.scoreboard
+            if (this::huntersTeam.isInitialized) {
+                sb.removePlayerTeam(this.huntersTeam)
+            }
+            if (this::runnersTeam.isInitialized) {
+                sb.removePlayerTeam(this.runnersTeam)
+            }
+        }
+    }
+
+    fun addToFactionTeam(player: ServerPlayer, faction: Faction) {
+        val team = if (faction == Faction.HUNTERS) this.huntersTeam else this.runnersTeam
+        this.server.scoreboard.addPlayerToTeam(player.scoreboardName, team)
+    }
+
+    fun removeFromFactionTeam(player: ServerPlayer) {
+        val team = player.team
+        if (team === this.huntersTeam || team === this.runnersTeam) {
+            this.server.scoreboard.removePlayerFromTeam(player.scoreboardName, team)
+        }
+    }
+
     private fun initNametags() {
         this.visuals.addNametag(object : Nametag {
             override fun getComponent(observee: Entity): Component {
@@ -158,7 +211,10 @@ class FoundYouGame(
     }
 
     private fun initTabList() {
-        val playerList = VirtualPlayerList(this.server, VanillaPlayerListEntries())
+        val playerList = VirtualPlayerList(
+            this.server,
+            VanillaPlayerListEntries(supplier = { this.players.all.toList() })
+        )
         playerList.header.set(FormattingUtil.translate("foundyou.game.tablist.header"))
         this.visuals.setPlayerListDisplay(playerList)
     }
@@ -167,7 +223,7 @@ class FoundYouGame(
         val playing = this.players.playing.toList()
         if (playing.isEmpty()) return
 
-        val hunterCount = (1 + floor(playing.size / 7.5)).toInt().coerceAtMost(playing.size)
+        val hunterCount = this.roomSettings.resolveHunterCount(playing.size)
         val runners = playing.shuffled().toMutableList()
         val hunters = ArrayList<ServerPlayer>()
 
@@ -349,7 +405,6 @@ class FoundYouGame(
 
             GameFunctions.removePlayer(this, player)
             player.setGlowingTag(false)
-            GlowUtil.removeGlowOfPlayerToWorld(this.level, player)
         }
 
         delay(5.Seconds)
@@ -379,19 +434,27 @@ class FoundYouGame(
     ) {
         val manager = FoundYou.roleManager
 
+        val enabledRoles = manager.getRoles(faction).filter { this.roomSettings.isRoleEnabled(it.id) }
+
         val limitedRoles = ArrayList<Role>()
-        for (role in manager.getLimitedRoles(faction)) {
-            repeat(role.maxPlayers) {
-                limitedRoles.add(role)
+        val unlimitedRoles = ArrayList<Role>()
+        for (role in enabledRoles) {
+            val maxPlayers = this.roomSettings.getEffectiveMaxPlayers(role)
+            if (maxPlayers > -1) {
+                repeat(maxPlayers) {
+                    limitedRoles.add(role)
+                }
+            } else {
+                unlimitedRoles.add(role)
             }
         }
         limitedRoles.shuffle()
+        unlimitedRoles.shuffle()
 
-        val unlimitedRoles = manager.getUnlimitedRoles(faction).shuffled()
         val size = unlimitedRoles.size
         var index = 0
 
-        val dividend = FoundYou.config.getDouble("role-chance-dividend", 2.0).toFloat()
+        val dividend = this.roomSettings.effectiveRoleChanceDividend().toFloat()
         var chance = 1.0f
 
         for (player in players) {
@@ -404,7 +467,12 @@ class FoundYouGame(
                 chance = 0f
             }
 
-            if (size == 0) continue
+            if (size == 0) {
+                if (limitedRoles.isNotEmpty()) {
+                    GameFunctions.addPlayer(this, player, limitedRoles.removeFirst(), location)
+                }
+                continue
+            }
             if (index >= size) {
                 index = 0
             }

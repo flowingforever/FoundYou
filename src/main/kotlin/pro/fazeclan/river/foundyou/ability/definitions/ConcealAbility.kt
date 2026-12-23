@@ -21,13 +21,13 @@ class ConcealAbility : Ability(FoundYou.id("conceal"), ItemStack(Items.BARRIER))
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 30)
+            val cooldown = getDefaultInt(game, "cooldown", 30)
             condition.duration = cooldown * 20L
             condition.increaseUses()
 
@@ -40,7 +40,7 @@ class ConcealAbility : Ability(FoundYou.id("conceal"), ItemStack(Items.BARRIER))
                 }
             }
 
-            val duration = getDefaultInt("duration", 8)
+            val duration = getDefaultInt(game, "duration", 8)
             player.addEffect(MobEffectInstance(MobEffects.INVISIBILITY, duration * 20, 0, false, false, true))
             hideArmor(game, player)
 
@@ -61,7 +61,7 @@ class ConcealAbility : Ability(FoundYou.id("conceal"), ItemStack(Items.BARRIER))
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<dark_gray>░ <green>Ready!</green></dark_gray> ${buildUses(maxUses, 0)}"
             }

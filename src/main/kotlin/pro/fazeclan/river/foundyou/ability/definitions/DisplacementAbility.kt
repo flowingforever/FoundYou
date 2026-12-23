@@ -24,7 +24,7 @@ class DisplacementAbility : Ability(FoundYou.id("displacement"), ItemStack(Items
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 40)
+            val cooldown = getDefaultInt(game, "cooldown", 40)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -38,8 +38,8 @@ class DisplacementAbility : Ability(FoundYou.id("displacement"), ItemStack(Items
             player.addEffect(
                 MobEffectInstance(
                     MobEffects.SPEED,
-                    getDefaultInt("speed.duration", 3) * 20,
-                    getDefaultInt("speed.amplifier", 2),
+                    getDefaultInt(game, "speed.duration", 3) * 20,
+                    getDefaultInt(game, "speed.amplifier", 2),
                     false,
                     false,
                     true
@@ -48,8 +48,8 @@ class DisplacementAbility : Ability(FoundYou.id("displacement"), ItemStack(Items
             player.addEffect(
                 MobEffectInstance(
                     MobEffects.WEAKNESS,
-                    getDefaultInt("weakness.duration", 4) * 20,
-                    getDefaultInt("weakness.amplifier", 3),
+                    getDefaultInt(game, "weakness.duration", 4) * 20,
+                    getDefaultInt(game, "weakness.amplifier", 3),
                     false,
                     false,
                     true

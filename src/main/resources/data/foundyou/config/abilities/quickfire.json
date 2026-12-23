@@ -1,4 +1,4 @@
 {
-  "cooldown-ticks": 30,
-  "arrow-speed": 3
+  "cooldown_ticks": 30,
+  "arrow_speed": 3
 }

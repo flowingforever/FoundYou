@@ -33,7 +33,7 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         fun scheduleNext(player: ServerPlayer, delayTicks: Int, intervalTicks: Int) {
             game.scheduler.schedule(delayTicks.Ticks) {
                 if (game.closed || !activeBrewers.contains(player.uuid)) return@schedule
-                brewFor(player)
+                brewFor(game, player)
                 scheduleNext(player, intervalTicks, intervalTicks)
             }
         }
@@ -41,7 +41,7 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
             val player = event.player
-            val interval = getDefaultInt("interval", 45) * 20
+            val interval = getDefaultInt(game, "interval", 45) * 20
             activeBrewers.add(player.uuid)
             scheduleNext(player, 20, interval)
         }
@@ -52,19 +52,19 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         }
     }
 
-    private fun brewFor(player: ServerPlayer) {
-        val potion = randomPotion(player)
+    private fun brewFor(game: FoundYouGame, player: ServerPlayer) {
+        val potion = randomPotion(game, player)
         player.inventory.add(potion)
         player.sendSystemMessage(FormattingUtil.translateFor(player, "ability.foundyou.brewer.conjured"))
     }
 
-    private fun randomPotion(player: ServerPlayer): ItemStack {
+    private fun randomPotion(game: FoundYouGame, player: ServerPlayer): ItemStack {
         return when (ThreadLocalRandom.current().nextInt(5)) {
             0 -> potionOfRevitalization(player)
             1 -> vileConcoction(player)
-            2 -> oneWingedAngel(player)
-            3 -> deathsDance(player)
-            else -> nearPerfectedAmbrosia(player)
+            2 -> oneWingedAngel(game, player)
+            3 -> deathsDance(game, player)
+            else -> nearPerfectedAmbrosia(game, player)
         }
     }
 
@@ -105,8 +105,8 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         }
     }
 
-    private fun oneWingedAngel(player: ServerPlayer): ItemStack {
-        val drinkSeconds = getDefaultDouble("drink-duration.one-winged-angel", 0.8).toFloat()
+    private fun oneWingedAngel(game: FoundYouGame, player: ServerPlayer): ItemStack {
+        val drinkSeconds = getDefaultDouble(game, "drink_duration.one_winged_angel", 0.8).toFloat()
         return ItemStack(Items.POTION).apply {
             set(DataComponents.CUSTOM_NAME, FormattingUtil.translateFor(player, "ability.foundyou.brewer.potion.one_winged_angel"))
             set(
@@ -131,8 +131,8 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         }
     }
 
-    private fun deathsDance(player: ServerPlayer): ItemStack {
-        val drinkSeconds = getDefaultDouble("drink-duration.deaths-dance", 0.8).toFloat()
+    private fun deathsDance(game: FoundYouGame, player: ServerPlayer): ItemStack {
+        val drinkSeconds = getDefaultDouble(game, "drink_duration.deaths_dance", 0.8).toFloat()
         return ItemStack(Items.POTION).apply {
             set(DataComponents.CUSTOM_NAME, FormattingUtil.translateFor(player, "ability.foundyou.brewer.potion.deaths_dance"))
             set(
@@ -157,8 +157,8 @@ class BrewerAbility : Ability(FoundYou.id("brewer"),
         }
     }
 
-    private fun nearPerfectedAmbrosia(player: ServerPlayer): ItemStack {
-        val drinkSeconds = getDefaultDouble("drink-duration.near-perfected-ambrosia", 0.8).toFloat()
+    private fun nearPerfectedAmbrosia(game: FoundYouGame, player: ServerPlayer): ItemStack {
+        val drinkSeconds = getDefaultDouble(game, "drink_duration.near_perfected_ambrosia", 0.8).toFloat()
         return ItemStack(Items.POTION).apply {
             set(DataComponents.CUSTOM_NAME, FormattingUtil.translateFor(player, "ability.foundyou.brewer.potion.ambrosia"))
             set(

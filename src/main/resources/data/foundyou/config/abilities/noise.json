@@ -1,6 +1,6 @@
 {
   "cooldown": 45,
   "period": 10,
-  "speed-regen-duration": 8,
-  "blindness-duration": 5
+  "speed_regen_duration": 8,
+  "blindness_duration": 5
 }

@@ -51,7 +51,7 @@ class EcholocateAbility : Ability(FoundYou.id("echolocate"), ItemStack(Items.SCU
                 player.removeEffect(MobEffects.GLOWING)
                 player.setGlowingTag(false)
 
-                val r2 = getDefaultDouble("radius", 25.0).let { it * it }
+                val r2 = getDefaultDouble(game, "radius", 25.0).let { it * it }
                 for (victim in game.level.players()) {
                     if (!RoleUtil.isAlive(victim)) continue
                     if (victim == player) continue
@@ -85,8 +85,8 @@ class EcholocateAbility : Ability(FoundYou.id("echolocate"), ItemStack(Items.SCU
             if (!isRunner(mover, game)) return@register
             if (isSoftBlockUnder(mover)) return@register
 
-            val r2 = getDefaultDouble("radius", 25.0).let { it * it }
-            val cooldownMs = getDefaultInt("cooldown", 2) * 1000L
+            val r2 = getDefaultDouble(game, "radius", 25.0).let { it * it }
+            val cooldownMs = getDefaultInt(game, "cooldown", 2) * 1000L
 
             val now = System.currentTimeMillis()
             val last = lastPingAt.getOrDefault(mover.uuid, 0L)

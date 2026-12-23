@@ -6,7 +6,6 @@ import net.casual.arcade.commands.CommandTree
 import net.casual.arcade.commands.utils.literal
 import net.casual.arcade.commands.utils.requiresPermission
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.server.permissions.Permission
 import net.minecraft.server.permissions.PermissionLevel
 import pro.fazeclan.river.foundyou.FoundYou
 import pro.fazeclan.river.foundyou.util.TextUtil

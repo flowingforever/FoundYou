@@ -1,7 +1,9 @@
 package pro.fazeclan.river.foundyou.screen
 
+import it.unimi.dsi.fastutil.objects.ReferenceSortedSets
 import net.casual.arcade.guis.core.container.ContainerGui
 import net.casual.arcade.guis.utils.ContainerType
+import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -68,7 +70,9 @@ object RolePreviewMenu {
 
         // Separator
         val separator = ItemStack(Items.STAINED_GLASS_PANE.black).apply {
-            set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.ITEM_NAME, true))
+            set(DataComponents.TOOLTIP_DISPLAY,
+                TooltipDisplay(true, true, ReferenceSortedSets.emptySet())
+            )
             set(DataComponents.CUSTOM_NAME, Component.empty())
         }
         for (i in 0 until 9) {

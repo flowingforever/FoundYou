@@ -69,9 +69,33 @@ class FoundYouConfig(private val relativePath: String) {
         var current: JsonElement = root
         for (part in parts) {
             if (current !is JsonObject) return null
-            current = current.get(part) ?: return null
+            current = current.get(part)
+                ?: current.get(part.replace('-', '_'))
+                ?: current.get(part.replace('_', '-'))
+                ?: return null
         }
         return current
+    }
+
+    fun getPrimitive(path: String): JsonPrimitive? {
+        val el = findElement(path) ?: return null
+        return if (el.isJsonPrimitive) el.asJsonPrimitive else null
+    }
+
+    fun listLeafPrimitives(): Map<String, JsonPrimitive> {
+        val result = linkedMapOf<String, JsonPrimitive>()
+        fun walk(prefix: String, obj: JsonObject) {
+            for ((rawKey, value) in obj.entrySet()) {
+                val key = normalizeKey(rawKey)
+                val fullPath = if (prefix.isEmpty()) key else "$prefix.$key"
+                when {
+                    value.isJsonObject -> walk(fullPath, value.asJsonObject)
+                    value.isJsonPrimitive -> result[fullPath] = value.asJsonPrimitive
+                }
+            }
+        }
+        walk("", root)
+        return result
     }
 
     fun getRaw(path: String): Any? {
@@ -130,5 +154,7 @@ class FoundYouConfig(private val relativePath: String) {
 
     companion object {
         private val GSON = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+
+        fun normalizeKey(path: String): String = path.replace('-', '_')
     }
 }

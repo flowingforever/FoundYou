@@ -24,8 +24,8 @@ class DashAbility : Ability(FoundYou.id("dash"), ItemStack(Items.RABBIT_FOOT)) {
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val cooldown = getDefaultInt("cooldown", 20) * 20L
-            val maxUses = getDefaultInt("uses", 3)
+            val cooldown = getDefaultInt(game, "cooldown", 20) * 20L
+            val maxUses = getDefaultInt(game, "uses", 3)
 
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
@@ -39,7 +39,7 @@ class DashAbility : Ability(FoundYou.id("dash"), ItemStack(Items.RABBIT_FOOT)) {
             val look = player.lookAngle
             val horizontal = Vec3(look.x, 0.0, look.z)
             if (horizontal.lengthSqr() > 0.0) {
-                val dashVec = horizontal.normalize().scale(getDefaultDouble("magnitude", 1.11))
+                val dashVec = horizontal.normalize().scale(getDefaultDouble(game, "magnitude", 1.11))
                 player.deltaMovement = dashVec
                 player.syncVelocity = true
             }
@@ -64,7 +64,7 @@ class DashAbility : Ability(FoundYou.id("dash"), ItemStack(Items.RABBIT_FOOT)) {
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 3)
+            val maxUses = getDefaultInt(game, "uses", 3)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<green>\uD83D\uDC5F <green>Ready!</green></green> ${buildUses(maxUses, 0)}"
             }

@@ -29,7 +29,7 @@ class QuiverAbility : Ability(FoundYou.id("quiver"), ItemStack(Items.SPECTRAL_AR
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val interval = getDefaultInt("interval", 30) * 20
+            val interval = getDefaultInt(game, "interval", 30) * 20
             activeQuivers.add(event.player.uuid)
             scheduleNext(event.player, 20, interval)
         }

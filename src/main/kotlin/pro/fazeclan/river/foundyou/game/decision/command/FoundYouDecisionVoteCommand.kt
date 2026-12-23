@@ -22,7 +22,7 @@ class FoundYouDecisionVoteCommand(
     }
 
     private fun vote(context: CommandContext<CommandSourceStack>): Int {
-        if (this.voting.state.isAt(FoundYouDecisionPhase.Playing)) {
+        if (this.voting.state.isAt(FoundYouDecisionPhase.PLAYING)) {
             return context.source.fail("A game is already in progress.")
         }
         val player = context.source.playerOrException

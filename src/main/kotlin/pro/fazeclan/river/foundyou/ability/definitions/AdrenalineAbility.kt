@@ -27,9 +27,9 @@ class AdrenalineAbility : Ability(FoundYou.id("adrenaline"),
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val cooldown = getDefaultInt("cooldown", 30) * 20L
-            val maxUses = getDefaultInt("uses", 2)
-            val speedDuration = getDefaultInt("duration", 5)
+            val cooldown = getDefaultInt(game, "cooldown", 30) * 20L
+            val maxUses = getDefaultInt(game, "uses", 2)
+            val speedDuration = getDefaultInt(game, "duration", 5)
 
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
@@ -61,7 +61,7 @@ class AdrenalineAbility : Ability(FoundYou.id("adrenaline"),
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<yellow>⚡ <green>Ready!</green></yellow> ${buildUses(maxUses, 0)}"
             }

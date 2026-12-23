@@ -1,6 +1,6 @@
 {
-  "hit-radius": 1,
-  "glowing-range": 25,
+  "hit_radius": 1,
+  "glowing_range": 25,
   "step": 0.5,
   "charge": 3,
   "cooldown": 35,

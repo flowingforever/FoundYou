@@ -1,5 +1,6 @@
 package pro.fazeclan.river.foundyou.ability
 
+import com.google.gson.JsonPrimitive
 import com.mojang.datafixers.util.Pair
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -49,6 +50,10 @@ abstract class Ability(
         }
     }
 
+    fun listConfigPrimitives(): Map<String, JsonPrimitive> = config.listLeafPrimitives()
+
+    fun getConfigPrimitive(key: String): JsonPrimitive? = config.getPrimitive(key)
+
     fun getDefaultString(key: String, def: String): String = config.getString(key, def)
 
     fun getDefaultInt(key: String, def: Int): Int = config.getInt(key, def)
@@ -58,6 +63,31 @@ abstract class Ability(
     fun getDefaultDouble(key: String, def: Double): Double = config.getDouble(key, def)
 
     fun getDefaultBoolean(key: String, def: Boolean): Boolean = config.getBoolean(key, def)
+
+    fun getDefaultString(game: FoundYouGame, key: String, def: String): String {
+        val override = game.roomSettings.getAbilityValue(id, key) ?: return getDefaultString(key, def)
+        return override.toString()
+    }
+
+    fun getDefaultInt(game: FoundYouGame, key: String, def: Int): Int {
+        val override = game.roomSettings.getAbilityValue(id, key) ?: return getDefaultInt(key, def)
+        return (override as? Number)?.toInt() ?: getDefaultInt(key, def)
+    }
+
+    fun getDefaultLong(game: FoundYouGame, key: String, def: Long): Long {
+        val override = game.roomSettings.getAbilityValue(id, key) ?: return getDefaultLong(key, def)
+        return (override as? Number)?.toLong() ?: getDefaultLong(key, def)
+    }
+
+    fun getDefaultDouble(game: FoundYouGame, key: String, def: Double): Double {
+        val override = game.roomSettings.getAbilityValue(id, key) ?: return getDefaultDouble(key, def)
+        return (override as? Number)?.toDouble() ?: getDefaultDouble(key, def)
+    }
+
+    fun getDefaultBoolean(game: FoundYouGame, key: String, def: Boolean): Boolean {
+        val override = game.roomSettings.getAbilityValue(id, key) ?: return getDefaultBoolean(key, def)
+        return (override as? Boolean) ?: getDefaultBoolean(key, def)
+    }
 
     fun hasAbility(player: ServerPlayer, game: FoundYouGame): Boolean {
         val role = RoleUtil.getRole(player, game.values) ?: return false

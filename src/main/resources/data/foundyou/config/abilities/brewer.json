@@ -1,8 +1,8 @@
 {
   "interval": 45,
-  "drink-duration": {
-    "one-winged-angel": 0.8,
-    "deaths-dance": 0.8,
-    "near-perfected-ambrosia": 0.8
+  "drink_duration": {
+    "one_winged_angel": 0.8,
+    "deaths_dance": 0.8,
+    "near_perfected_ambrosia": 0.8
   }
 }

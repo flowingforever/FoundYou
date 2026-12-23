@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.level.GameType
-import net.minecraft.world.scores.TeamColor
 import pro.fazeclan.river.foundyou.FoundYou
 import pro.fazeclan.river.foundyou.condition.TimedHudCondition
 import pro.fazeclan.river.foundyou.event.GameAddPlayerEvent
@@ -53,9 +52,7 @@ object GameFunctions {
         RoleUtil.removeRoles(game, player)
         RoleUtil.assignRole(game, player, role, location)
 
-        val color: TeamColor
         if (role.faction == Faction.HUNTERS) {
-            color = TeamColor.RED
             player.sendTitle(
                 FormattingUtil.translateFor(player, "foundyou.game.role.hunter.title"),
                 FormattingUtil.translateFor(player, "foundyou.game.role.hunter.subtitle")
@@ -63,7 +60,6 @@ object GameFunctions {
             player.addTag("foundyoufaction_hunters")
             FoundYou.voicechat?.addHunter(game, player)
         } else {
-            color = TeamColor.GREEN
             player.sendTitle(
                 FormattingUtil.translateFor(player, "foundyou.game.role.runner.title"),
                 FormattingUtil.translateFor(player, "foundyou.game.role.runner.subtitle")
@@ -72,14 +68,14 @@ object GameFunctions {
         }
 
         player.foodData.setSaturation(0f)
-        GlowUtil.setGlowOfPlayerToWorld(game.level, player, color)
+        game.addToFactionTeam(player, role.faction)
 
         GlobalEventHandler.Server.broadcast(GameAddPlayerEvent(game, player, role))
     }
 
     fun removePlayer(game: FoundYouGame, player: ServerPlayer) {
         RoleUtil.removeRoles(game, player)
-        GlowUtil.removeGlowOfPlayerToWorld(game.level, player)
+        game.removeFromFactionTeam(player)
         player.entityTags().removeIf { it.startsWith("foundyoufaction") }
         game.hud.clearPlayer(player.uuid)
         FoundYou.voicechat?.removePlayer(player)

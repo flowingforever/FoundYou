@@ -23,8 +23,8 @@ class TerrifyAbility : Ability(FoundYou.id("terrify"), ItemStack(Items.SCULK_SHR
 
         fun tickAura(user: ServerPlayer) {
             if (!hasAbility(user, game)) return
-            val auraRadiusSq = getDefaultDouble("aura-radius", 5.0).let { it * it }
-            val auraDarknessTicks = getDefaultInt("aura-darkness", 2) * 20
+            val auraRadiusSq = getDefaultDouble(game, "aura_radius", 5.0).let { it * it }
+            val auraDarknessTicks = getDefaultInt(game, "aura_darkness", 2) * 20
 
             for (target in game.level.players()) {
                 if (isHunter(target, game)) continue
@@ -51,7 +51,7 @@ class TerrifyAbility : Ability(FoundYou.id("terrify"), ItemStack(Items.SCULK_SHR
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 75)
+            val cooldown = getDefaultInt(game, "cooldown", 75)
             condition.hudProvider = { tc ->
                 val secs = (tc.duration / 20L) + 1L
                 if (tc.duration <= 0L) {
@@ -62,9 +62,9 @@ class TerrifyAbility : Ability(FoundYou.id("terrify"), ItemStack(Items.SCULK_SHR
             }
             condition.duration = cooldown * 20L
 
-            val glowTicks = getDefaultInt("glow", 3) * 20
-            val darkAllTicks = getDefaultInt("darkness", 5) * 20
-            val speedTicks = getDefaultInt("speed", 10) * 20
+            val glowTicks = getDefaultInt(game, "glow", 3) * 20
+            val darkAllTicks = getDefaultInt(game, "darkness", 5) * 20
+            val speedTicks = getDefaultInt(game, "speed", 10) * 20
 
             for (victim in game.level.players()) {
                 victim.addEffect(MobEffectInstance(MobEffects.DARKNESS, darkAllTicks, 0, false, false, true))

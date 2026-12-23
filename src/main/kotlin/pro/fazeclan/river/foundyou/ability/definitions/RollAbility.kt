@@ -21,13 +21,13 @@ class RollAbility : Ability(FoundYou.id("roll"), ItemStack(Items.VAULT)) {
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val maxUses = getDefaultInt("uses", 5)
+            val maxUses = getDefaultInt(game, "uses", 5)
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
             }
             if (!condition.isAvailable) return@register
 
-            val cooldown = getDefaultInt("cooldown", 45)
+            val cooldown = getDefaultInt(game, "cooldown", 45)
             condition.duration = cooldown * 20L
             condition.increaseUses()
 
@@ -70,7 +70,7 @@ class RollAbility : Ability(FoundYou.id("roll"), ItemStack(Items.VAULT)) {
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 5)
+            val maxUses = getDefaultInt(game, "uses", 5)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<dark_purple>\uD83E\uDDEA <green>Ready!</green></dark_purple> ${buildUses(maxUses, 0)}"
             }

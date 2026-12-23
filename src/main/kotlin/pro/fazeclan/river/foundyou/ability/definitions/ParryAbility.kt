@@ -54,7 +54,7 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
             }
@@ -67,8 +67,8 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
                 return@register
             }
 
-            val cooldown = getDefaultInt("cooldown", 35)
-            val window = getDefaultInt("active-window", 3)
+            val cooldown = getDefaultInt(game, "cooldown", 35)
+            val window = getDefaultInt(game, "active_window", 3)
             activeUntil[player.uuid] = now + (window * 1000L)
 
             condition.useHudProvider = { tc ->
@@ -91,7 +91,7 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
                 )
             )
 
-            val windowSound = resolveSound(getDefaultString("sound.window", "minecraft:entity.villager.work_toolsmith"), SoundEvents.VILLAGER_WORK_TOOLSMITH)
+            val windowSound = resolveSound(getDefaultString(game, "sound.window", "minecraft:entity.villager.work_toolsmith"), SoundEvents.VILLAGER_WORK_TOOLSMITH)
             game.level.playSound(null, player.x, player.y, player.z, windowSound, SoundSource.PLAYERS, 2.0f, 1.5f)
 
             scheduleParticles(player)
@@ -101,7 +101,7 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
                 if (activeUntil.remove(player.uuid) != null) {
                     player.removeEffect(MobEffects.GLOWING)
                     player.addEffect(MobEffectInstance(MobEffects.SLOWNESS, 5 * 20, 2, false, true, true))
-                    val missSound = resolveSound(getDefaultString("sound.miss", "minecraft:entity.player.big_fall"), SoundEvents.PLAYER_BIG_FALL)
+                    val missSound = resolveSound(getDefaultString(game, "sound.miss", "minecraft:entity.player.big_fall"), SoundEvents.PLAYER_BIG_FALL)
                     player.sendSound(missSound, source = SoundSource.PLAYERS, volume = 1.0f, pitch = 1.0f)
                     player.sendSystemMessage(FormattingUtil.translateFor(player, "ability.foundyou.parry.failed"))
                 }
@@ -125,8 +125,8 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
             attacker.addEffect(MobEffectInstance(MobEffects.SLOWNESS, 3 * 20, 4, false, false, true))
             attacker.addEffect(MobEffectInstance(MobEffects.WEAKNESS, 2 * 20, 4, false, false, true))
 
-            val defSound = resolveSound(getDefaultString("sound.hit.defender", "minecraft:block.anvil.land"), SoundEvents.ANVIL_LAND)
-            val atkSound = resolveSound(getDefaultString("sound.hit.attacker", "minecraft:block.amethyst_block.break"), SoundEvents.ANVIL_LAND)
+            val defSound = resolveSound(getDefaultString(game, "sound.hit.defender", "minecraft:block.anvil.land"), SoundEvents.ANVIL_LAND)
+            val atkSound = resolveSound(getDefaultString(game, "sound.hit.attacker", "minecraft:block.amethyst_block.break"), SoundEvents.ANVIL_LAND)
             defender.sendSound(defSound, source = SoundSource.PLAYERS, volume = 1.0f, pitch = 2.0f)
             attacker.sendSound(atkSound, source = SoundSource.PLAYERS, volume = 1.0f, pitch = 0.2f)
 
@@ -136,7 +136,7 @@ class ParryAbility : Ability(FoundYou.id("parry"), ItemStack(Items.SHIELD)) {
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<green>\uD83D\uDEE1 <green>Ready!</green></green> ${buildUses(maxUses, 0)}"
             }

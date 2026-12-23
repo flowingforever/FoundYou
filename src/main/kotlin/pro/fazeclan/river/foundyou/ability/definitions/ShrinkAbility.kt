@@ -27,9 +27,9 @@ class ShrinkAbility : Ability(FoundYou.id("shrink"), ItemStack(Items.ANVIL)) {
             if (event.game != game || event.expectedAbility != id) return@register
 
             val player = event.player
-            val cooldown = getDefaultInt("cooldown", 45) * 20L
-            val maxUses = getDefaultInt("uses", 2)
-            val abilityDuration = getDefaultInt("duration", 5)
+            val cooldown = getDefaultInt(game, "cooldown", 45) * 20L
+            val maxUses = getDefaultInt(game, "uses", 2)
+            val abilityDuration = getDefaultInt(game, "duration", 5)
 
             val condition = game.hud.getOrCreatePlayer(player.uuid, "${id}_ability") {
                 TimedUseHudCondition(maxUses = maxUses, useHudProvider = { "" })
@@ -44,7 +44,7 @@ class ShrinkAbility : Ability(FoundYou.id("shrink"), ItemStack(Items.ANVIL)) {
             condition.duration = cooldown
             player.addEffect(MobEffectInstance(MobEffects.SPEED, abilityDuration * 20, 1, false, false, true))
 
-            val smallScale = getDefaultDouble("small-scale", 0.65)
+            val smallScale = getDefaultDouble(game, "small_scale", 0.65)
             val scaleAttr = player.getAttribute(Attributes.SCALE)
             scaleAttr?.baseValue = smallScale
             player.refreshDimensions()
@@ -82,7 +82,7 @@ class ShrinkAbility : Ability(FoundYou.id("shrink"), ItemStack(Items.ANVIL)) {
 
         game.events.register<GameAddPlayerEvent> { event ->
             if (event.game != game || !event.role.abilities.contains(id)) return@register
-            val maxUses = getDefaultInt("uses", 2)
+            val maxUses = getDefaultInt(game, "uses", 2)
             initializeAbilityUsesCondition(event, maxUses) {
                 "<dark_aqua>⬇ <green>Ready!</green></dark_aqua> ${buildUses(maxUses, 0)}"
             }
