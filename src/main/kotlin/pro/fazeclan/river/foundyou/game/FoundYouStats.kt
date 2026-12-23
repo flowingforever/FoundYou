@@ -21,12 +21,11 @@ object FoundYouStats {
     val EXPERIENCE: Holder.Reference<StatType<Int>> = register("experience")
     val GAMES_PLAYED: Holder.Reference<StatType<Int>> = register("games_played")
 
-    // Achievement-like counters (replaces Jarona AchievementManager)
     val ACHIEVEMENT_HUNTER_WIN: Holder.Reference<StatType<Int>> = register("hunter_win")
     val ACHIEVEMENT_RUNNER_WIN: Holder.Reference<StatType<Int>> = register("runner_win")
 
     fun register() {
-        // Triggers static initialization of all stat types
+        // just for initializing all the variables
     }
 
     private fun register(path: String): Holder.Reference<StatType<Int>> {

@@ -25,10 +25,10 @@ class GameValues {
     @Suppress("UNCHECKED_CAST")
     fun <T> getValue(key: String, default: T): T {
         val raw = values[key] ?: return default
-        return when {
-            default is Long && raw is Number -> raw.toLong() as T
-            default is Int && raw is Number -> raw.toInt() as T
-            default is Double && raw is Number -> raw.toDouble() as T
+        return when (default) {
+            is Long if raw is Number -> raw.toLong() as T
+            is Int if raw is Number -> raw.toInt() as T
+            is Double if raw is Number -> raw.toDouble() as T
             else -> (raw as? T) ?: default
         }
     }

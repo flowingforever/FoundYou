@@ -81,7 +81,7 @@ object InventoryNbtUtil {
             val ops = registryAccess.createSerializationContext(NbtOps.INSTANCE)
 
             root.getList("Inventory").ifPresent { invList ->
-                for (i in 0 until invList.size) {
+                for (i in invList.indices) {
                     val itemTag = invList.getCompound(i).orElse(null) ?: continue
                     val slot = itemTag.getByteOr("Slot", -1).toInt() and 0xFF
                     if (slot < contents.size) {

@@ -156,6 +156,7 @@ class FoundYouDecisionMinigame(
         this.settings.canDropItems.set(false)
         this.settings.canPickupItems.set(false)
         this.settings.canInteractAll = false
+        this.settings.canCrossChat = true
     }
 
     @Listener

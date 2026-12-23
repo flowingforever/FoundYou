@@ -2,6 +2,7 @@ package pro.fazeclan.river.foundyou.listener
 
 import net.casual.arcade.events.GlobalEventHandler
 import net.casual.arcade.events.server.player.PlayerBlockInteractionEvent
+import net.casual.arcade.events.server.player.PlayerChatEvent
 import net.casual.arcade.events.server.player.PlayerDamageEvent
 import net.casual.arcade.events.server.player.PlayerJoinEvent
 import net.casual.arcade.events.utils.register
@@ -29,6 +30,13 @@ object GameListeners {
     }
 
     fun register(game: FoundYouGame) {
+        // Restrict chat to players in game
+        game.events.register<PlayerChatEvent> { event ->
+            if (!game.settings.canCrossChat) {
+                event.addFilter { game.players.has(it) }
+            }
+        }
+
         // Cancel fall damage
         game.events.register<PlayerDamageEvent> { event ->
             if (event.source.`is`(DamageTypes.FALL)) {

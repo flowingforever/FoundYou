@@ -101,7 +101,8 @@ class FoundYouGame(
         this.settings.canGetHungry.set(false)
         this.settings.canPvp.set(true)
         this.settings.canDropItems.set(false)
-        this.settings.isChatGlobal.set(false)
+        this.settings.isChatGlobal.set(true)
+        this.settings.canCrossChat = false
         this.levels.setGameRules {
             set(GameRules.KEEP_INVENTORY, true)
             set(GameRules.SPAWN_MOBS, false)
