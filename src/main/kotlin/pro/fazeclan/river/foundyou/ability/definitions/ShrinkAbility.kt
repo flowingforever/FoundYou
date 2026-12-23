@@ -4,6 +4,8 @@ import net.casual.arcade.utils.TimeUtils.Ticks
 import net.casual.arcade.utils.entity.teleportTo
 import net.casual.arcade.utils.math.location.Location
 import net.casual.arcade.utils.math.location.LocationWithLevel
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.ai.attributes.Attributes
@@ -42,14 +44,19 @@ class ShrinkAbility : Ability(FoundYou.id("shrink"), ItemStack(Items.ANVIL)) {
             condition.duration = cooldown
             player.addEffect(MobEffectInstance(MobEffects.SPEED, abilityDuration * 20, 1, false, false, true))
 
+            val smallScale = getDefaultDouble("small-scale", 0.65)
             val scaleAttr = player.getAttribute(Attributes.SCALE)
-            scaleAttr?.baseValue = getDefaultDouble("small-scale", 0.65)
+            scaleAttr?.baseValue = smallScale
+            player.refreshDimensions()
 
             game.scheduler.schedule((abilityDuration * 20).Ticks) {
                 if (game.closed) return@schedule
                 scaleAttr?.baseValue = 1.0
+                player.refreshDimensions()
+                if (!game.players.has(player) || player.isSpectator) return@schedule
                 if (!game.level.noCollision(player, player.boundingBox)) {
-                    player.teleportTo(previousLocation)
+                    val safeLocation = findSafeRegrowLocation(game, player, smallScale) ?: previousLocation
+                    player.teleportTo(safeLocation)
                 }
             }
 
@@ -86,6 +93,57 @@ class ShrinkAbility : Ability(FoundYou.id("shrink"), ItemStack(Items.ANVIL)) {
             val player = event.player
             game.hud.removePlayerCondition(player.uuid, "${id}_ability")
             player.getAttribute(Attributes.SCALE)?.baseValue = 1.0
+            player.refreshDimensions()
         }
+    }
+
+    private fun findSafeRegrowLocation(
+        game: FoundYouGame,
+        player: ServerPlayer,
+        smallScale: Double
+    ): LocationWithLevel<ServerLevel>? {
+        val baseBox = player.boundingBox
+        val maxNudge = ((1.0 - smallScale) * 0.3 + 0.05).coerceIn(0.0, 0.28)
+        if (maxNudge <= 0.0) return null
+
+        val steps = doubleArrayOf(maxNudge * 0.35, maxNudge * 0.7, maxNudge)
+        val cardinal = arrayOf(
+            1.0 to 0.0,
+            -1.0 to 0.0,
+            0.0 to 1.0,
+            0.0 to -1.0
+        )
+        val diagonal = arrayOf(
+            1.0 to 1.0,
+            1.0 to -1.0,
+            -1.0 to 1.0,
+            -1.0 to -1.0
+        )
+
+        for (step in steps) {
+            for ([dirX, dirZ] in cardinal) {
+                val dx = dirX * step
+                val dz = dirZ * step
+                val candidate = baseBox.move(dx, 0.0, dz)
+                if (game.level.noCollision(player, candidate) && game.level.worldBorder.isWithinBounds(candidate)) {
+                    return LocationWithLevel(
+                        Location(player.x + dx, player.y, player.z + dz, player.yRot, player.xRot),
+                        game.level
+                    )
+                }
+            }
+            for ([dirX, dirZ] in diagonal) {
+                val dx = dirX * step
+                val dz = dirZ * step
+                val candidate = baseBox.move(dx, 0.0, dz)
+                if (game.level.noCollision(player, candidate) && game.level.worldBorder.isWithinBounds(candidate)) {
+                    return LocationWithLevel(
+                        Location(player.x + dx, player.y, player.z + dz, player.yRot, player.xRot),
+                        game.level
+                    )
+                }
+            }
+        }
+        return null
     }
 }
