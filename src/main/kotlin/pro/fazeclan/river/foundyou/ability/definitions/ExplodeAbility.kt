@@ -124,7 +124,7 @@ class ExplodeAbility : Ability(FoundYou.id("explode"),
 
             nearby.hurtServer(game.level, game.level.damageSources().playerAttack(player), damage)
             nearby.deltaMovement = push
-            nearby.needsSync = true
+            nearby.syncVelocity = true
         }
     }
 }

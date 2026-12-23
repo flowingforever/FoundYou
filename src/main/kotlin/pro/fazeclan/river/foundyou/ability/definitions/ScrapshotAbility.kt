@@ -142,6 +142,6 @@ class ScrapshotAbility : Ability(FoundYou.id("scrapshot"), ItemStack(Items.CROSS
         val raw = player.lookAngle.normalize().scale(-getDefaultDouble("recoil-strength", 1.29))
         val recoil = Vec3(raw.x, max(raw.y, getDefaultDouble("recoil-verticality", 0.34)), raw.z)
         player.deltaMovement = recoil
-        player.needsSync = true
+        player.syncVelocity = true
     }
 }

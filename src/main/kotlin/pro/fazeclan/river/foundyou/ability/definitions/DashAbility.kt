@@ -41,7 +41,7 @@ class DashAbility : Ability(FoundYou.id("dash"), ItemStack(Items.RABBIT_FOOT)) {
             if (horizontal.lengthSqr() > 0.0) {
                 val dashVec = horizontal.normalize().scale(getDefaultDouble("magnitude", 1.11))
                 player.deltaMovement = dashVec
-                player.needsSync = true
+                player.syncVelocity = true
             }
 
             player.addEffect(MobEffectInstance(MobEffects.SPEED, 2 * 20, 1, false, false, true))
